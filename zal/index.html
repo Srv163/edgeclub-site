@@ -1,0 +1,355 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Club · Зал</title>
+<meta name="description" content="Edge Club, казино-версия: торговые роботы на криптобирже как столы в зале. Результат, сделки и правила.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0b3a2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE зал заведения, где счёт ведут честно: торжественно, но без мишуры
+   IDEA ночной зал: сукно, латунь, слоновая кость карт; столы = стратегии, касса = пай
+   PICTURE колесо рулетки в перспективе на сукне; сделки — фишки-шпильки по борту
+   COLOUR изумрудное сукно, латунь, кость, рулеточный красный; без неона
+   TYPE Cormorant Garamond для заголовков и цифр + Inter для текста
+   MOTION колесо вращается медленно, шарик навстречу; карты чуть поднимаются под курсором; всё стоит при prefers-reduced-motion */
+:root{color-scheme:dark;--felt:#0e4634;--felt-d:#082c20;--felt-dd:#061f17;--ivory:#f4eedf;--ivory-2:#e7dcc2;--ink:#17130d;--gold:#e3c26e;--gold-2:#b88b34;--gold-3:#7a5a1e;--red:#c41f2d;--red-t:#ff6b6b;--chalk:#ece6d4;--mute:#9fb4a6;--line:rgba(227,194,110,.28)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--felt-dd);color:var(--chalk);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body *{font-variant-numeric:lining-nums!important}
+a{color:inherit}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.serif,h1,h2,h3,.num{font-family:"Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.felt{position:relative;background:radial-gradient(130% 85% at 50% 0%,#18684d 0%,var(--felt) 42%,var(--felt-d) 100%)}
+.felt::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.felt>*{position:relative}
+.rail{height:16px;background:linear-gradient(180deg,#4a2615 0%,#2a150b 55%,#170b05 100%);box-shadow:0 -1px 0 rgba(255,255,255,.08) inset,0 6px 14px rgba(0,0,0,.5)}
+.brass{background:linear-gradient(170deg,#fff1bf 0%,var(--gold) 28%,var(--gold-2) 58%,#f0d48a 74%,var(--gold-3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{position:sticky;top:0;z-index:5;background:rgba(6,31,23,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 22px/1 "Cormorant Garamond",serif;letter-spacing:.01em}
+.brand small{font:500 13px/1 Inter,sans-serif;color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+.links{display:flex;gap:18px;margin-left:auto;font-size:15px}
+.links a{color:var(--mute);text-decoration:none;padding:10px 0}
+.links a:hover{color:var(--gold)}
+.to-strict{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid var(--gold-2);border-radius:999px;color:var(--gold);text-decoration:none;font-size:14px;font-weight:500;white-space:nowrap}
+.to-strict:hover{background:rgba(227,194,110,.1)}
+.to-strict+.to-strict{margin-left:0}
+a:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hero{padding:clamp(28px,5vw,64px) 0 clamp(18px,3vw,36px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:20px 40px;align-items:center}
+.open{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.open i{width:8px;height:8px;border-radius:50%;background:#4be08a;box-shadow:0 0 10px #4be08a;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.3}}
+h1{font-weight:600;font-size:clamp(38px,5vw,64px);line-height:1;margin:14px 0 8px;letter-spacing:-.01em;text-wrap:balance}
+.bignum{font-weight:700;font-size:clamp(72px,10vw,132px);line-height:.9;letter-spacing:-.02em;margin:6px 0 4px;white-space:nowrap}
+.bignum.neg{background:none;color:var(--red-t)}
+.lede{color:var(--mute);margin:0;max-width:46ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;font-size:15px}
+.facts b{font:700 22px/1 "Cormorant Garamond",serif;color:var(--chalk)}
+.facts .neg b{color:var(--red-t)}
+.facts span{color:var(--mute)}
+.spark{height:70px;margin-top:18px}
+.spark svg{width:100%;height:100%;display:block;overflow:visible}
+.wheel{margin:0;height:clamp(320px,38vw,470px);display:flex;flex-direction:column}
+.wheel canvas{flex:1;min-height:0;width:100%;display:block;touch-action:pan-y}
+.wheel figcaption{font-size:13px;color:var(--mute);text-align:center;text-wrap:balance;margin-top:4px}
+.band{padding:clamp(40px,6vw,84px) 0}
+h2{font-weight:600;font-size:clamp(32px,4vw,48px);line-height:1;margin:0 0 8px}
+.sub{color:var(--mute);margin:0 0 28px;max-width:62ch}
+.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;max-width:920px}
+.pool{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:28px 56px;align-items:center}
+.to-strict.big{min-height:50px;padding:8px 22px;font-size:16px;margin-top:4px;white-space:normal;max-width:100%;line-height:1.25;text-align:center}
+.card{--r:0deg;position:relative;background:linear-gradient(180deg,#faf5e9 0%,var(--ivory) 45%,var(--ivory-2) 100%);color:var(--ink);border-radius:16px;padding:26px 24px 20px 46px;transform:rotate(var(--r));box-shadow:0 1px 0 #fff inset,0 0 0 1px rgba(0,0,0,.08),0 22px 44px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.card:hover{transform:rotate(0) translateY(-6px);box-shadow:0 1px 0 #fff inset,0 0 0 1px rgba(0,0,0,.08),0 32px 60px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.35)}
+@media(prefers-reduced-motion:reduce){.card,.card:hover{transition:none;transform:none}.open i{animation:none}}
+.idx{position:absolute;left:12px;top:14px;text-align:center;font:700 22px/1 "Cormorant Garamond",serif}
+.idx.b{left:auto;top:auto;right:12px;bottom:14px;transform:rotate(180deg)}
+.idx i{display:block;font-style:normal;font-size:20px;margin-top:2px}
+.red{color:var(--red)}
+.card h3{font-weight:700;font-size:30px;line-height:1;margin:0 0 4px}
+.card .meta{font-size:13px;color:#6d6455;margin:0 0 14px}
+.card .res{font:700 56px/1 "Cormorant Garamond",serif;letter-spacing:-.01em;white-space:nowrap}
+.card .res.neg{color:var(--red)}
+.card .row{display:flex;flex-wrap:wrap;gap:4px 18px;font-size:14px;color:#4a4337;margin:10px 0 0}
+.card .row b{font-weight:600;color:var(--ink)}
+.pins{display:flex;align-items:center;gap:3px;height:46px;margin:14px 0 6px;background:linear-gradient(rgba(0,0,0,.16),rgba(0,0,0,.16)) center/100% 1px no-repeat}
+.pins span{flex:1;max-width:10px;height:100%;position:relative}
+.pins i{position:absolute;left:1px;right:1px;border-radius:2px;background:var(--ink)}
+.pins i.n{background:var(--red)}
+.meter{height:6px;border-radius:3px;background:rgba(0,0,0,.12);overflow:hidden;margin:12px 0 4px}
+.meter b{display:block;height:100%;background:linear-gradient(90deg,var(--gold-3),var(--gold-2))}
+.small{font-size:13px;color:#6d6455;margin:0}
+.terms{margin:14px 0 0;padding-top:12px;border-top:1px dashed rgba(0,0,0,.2);display:grid;grid-template-columns:auto minmax(0,1fr);gap:3px 12px;font-size:13px}
+.terms dt{color:#6d6455}.terms dd{margin:0}
+.kassa{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:36px 56px;align-items:start}
+.plaque{position:relative;border-radius:18px;padding:28px 30px 26px;background:linear-gradient(160deg,#2b2316,#15110a);box-shadow:0 0 0 1px rgba(227,194,110,.45),0 0 0 6px #120e08,0 0 0 7px rgba(227,194,110,.3),0 24px 50px rgba(0,0,0,.5)}
+.plaque .l{font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.plaque .v{font-weight:700;font-size:clamp(76px,9vw,112px);line-height:1;margin:8px 0 6px}
+.plaque .s{color:var(--mute);font-size:15px}
+.chips{display:flex;align-items:flex-end;justify-content:space-around;gap:16px;margin-top:30px;min-height:170px}
+.chips figure{margin:0;text-align:center}
+.chips svg{display:block;margin:0 auto 8px;overflow:visible}
+.chips figcaption{font-size:14px;color:var(--mute)}
+.chips figcaption b{display:block;font:700 24px/1.1 "Cormorant Garamond",serif;color:var(--chalk)}
+.ledger{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ledger li{display:grid;grid-template-columns:5em minmax(0,1fr) auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ledger .d{color:var(--gold)}
+.ledger .p{font:700 20px/1.2 "Cormorant Garamond",serif;white-space:nowrap}
+.house{margin-top:22px;display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 14px;font-size:14px}
+.house dt{color:var(--gold)}.house dd{margin:0;color:var(--mute)}
+.dark{background:linear-gradient(180deg,var(--felt-d),var(--felt-dd))}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--gold);text-align:left;padding:8px 12px 10px 0;border-bottom:1px solid var(--gold-2);white-space:nowrap;letter-spacing:.04em}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td .nm{font:700 19px/1.15 "Cormorant Garamond",serif;color:var(--chalk)}
+td .sb{display:block;color:var(--mute);font-size:13px}
+td.neg{color:var(--red-t)}
+.prog{display:flex;align-items:center;gap:10px;white-space:nowrap}
+.prog i{display:block;width:90px;height:5px;border-radius:3px;background:rgba(255,255,255,.12);overflow:hidden}
+.prog i b{display:block;height:100%;background:linear-gradient(90deg,var(--gold-3),var(--gold))}
+.rules{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:24px 56px}
+.rule{display:grid;grid-template-columns:3.2em minmax(0,1fr);gap:4px 14px}
+.rule .rn{grid-row:span 2;font:700 34px/1 "Cormorant Garamond",serif}
+.rule h3{font-weight:700;font-size:24px;line-height:1.1;margin:0}
+.rule p{margin:0;color:var(--mute)}
+footer{padding:36px 0 48px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 48px}
+@media(max-width:960px){.tables,.pool{grid-template-columns:minmax(0,1fr)}.card{--r:0deg!important;max-width:560px}.kassa{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:480px){.to-strict.alt{display:none}nav .brand{white-space:nowrap}nav .to-strict{padding:0 12px}nav .wrap{gap:12px}}
+@media(max-width:760px){.links{display:none}.to-strict{margin-left:auto}.hero .wrap{grid-template-columns:minmax(0,1fr)}.wheel{height:330px;order:-1}.rules,footer .wrap{grid-template-columns:minmax(0,1fr)}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--gold);text-align:left}.stack td:first-child{display:block;text-align:left}.stack td:first-child::before{content:none}.ledger li{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}.ledger li span:nth-child(2){grid-column:1/-1;grid-row:2}}
+nav .brand,.links a{white-space:nowrap}
+@media(max-width:1100px){nav .to-strict.alt{display:none}}
+@media(max-width:900px){.links{display:none}nav .to-strict.gold{margin-left:auto}}
+nav .brand{flex:none}@media(max-width:380px){nav .brand small{display:none}}
+.nodata .rail,.nodata .band,.nodata .wheel,.nodata .facts,.nodata .spark,.nodata .open{display:none!important}
+.to-strict.gold{background:linear-gradient(180deg,#f3dc95,#c9a24a);border-color:#e3c26e;color:#1a1208;font-weight:600}
+.to-strict.gold:hover{background:linear-gradient(180deg,#f7e4a8,#d4ae55)}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:14px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:38px minmax(0,1fr);gap:12px;align-items:start;color:var(--chalk)}
+.steps li::before{content:counter(s);display:grid;place-items:center;width:34px;height:34px;border-radius:50%;border:1px solid var(--gold-2);color:var(--gold);font-size:15px;font-weight:600}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1bf"/><stop offset=".5" stop-color="#e3c26e"/><stop offset="1" stop-color="#7a5a1e"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="none" stroke="url(#bg)" stroke-width="2"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 13.78 1.65 Z" fill="#c41f2d"/><circle cx="12" cy="12" r="3" fill="url(#bg)"/></svg><span class="brass">Edge Club</span><small>зал</small></a>
+  <div class="links"><a href="#tables">Роботы</a><a href="#join">Вложиться</a><a href="#kassa">Касса</a><a href="#warmup">Разминка</a><a href="#rules">Правила дома</a></div>
+  <a class="to-strict gold" href="https://t.me/EdgeClubOneBot?start=zal" target="_blank" rel="noopener">Заявка</a>
+  <a class="to-strict" href="../kabinet/">Вход</a>
+  <a class="to-strict alt" href="../">Строгая версия</a>
+</div></nav>
+
+<main id="top">
+<section class="felt hero"><div class="wrap">
+  <div>
+    <span class="open"><i></i><span id="openL">зал открыт</span> · <span id="stamp"></span></span>
+    <h1>Два робота в игре</h1>
+    <p class="lede" style="margin:10px 0 6px">Две программы сами торгуют криптовалютой на бирже, на настоящие деньги. Каждый робот играет за своим столом.</p>
+    <div class="bignum brass num" id="big"></div>
+    <p class="lede" id="bigSub">С 1 декабря.</p>
+    <div class="facts" id="facts"></div>
+    <div class="spark" aria-hidden="true"><svg id="spark"></svg></div>
+  </div>
+  <figure class="wheel"><canvas id="wheel" aria-hidden="true"></canvas><figcaption>Шпильки на колесе — это сделки. Латунные в плюс, красные в минус.</figcaption></figure>
+</div></section>
+<div class="rail" aria-hidden="true"></div>
+
+<section class="felt band" id="tables"><div class="wrap">
+  <h2 class="brass">Столы</h2>
+  <p class="sub">У каждого робота свой стол, то есть свой счёт на бирже. Вместе со ставкой робот сразу ставит заявку на закрытие. Если цена пойдёт против него, биржа закроет сделку с проигрышем. Ставка — это сколько робот рискует в одной сделке, около 3 % счёта. Иногда выходит больше.<span class="worst"></span></p>
+  <div class="tables" id="cards"></div>
+</div></section>
+<div class="rail" aria-hidden="true"></div>
+
+<section class="band dark" id="join"><div class="wrap pool">
+  <div>
+    <h2 class="brass">Место за общим столом</h2>
+    <p class="sub">За два стола выше садятся по заявке. Деньги туда идут через нас, поэтому сначала знакомимся.</p>
+    <a class="to-strict big gold" href="https://t.me/EdgeClubOneBot?start=zal" target="_blank" rel="noopener">Подать заявку</a>
+  </div>
+  <ol class="steps"><li>Оставляете заявку в Телеграме: как вас зовут, сколько хотите вложить, как с вами связаться.</li><li>Управляющий пишет вам и рассказывает условия.</li><li>Если договорились, получаете личную кассу. В ней видно ваши деньги и сделки с того дня, как вы вошли.</li></ol>
+</div></section>
+
+<section class="felt band" id="pool" hidden><div class="wrap pool">
+  <div>
+    <h2 class="brass">Стол для всех</h2>
+    <p class="sub">Тот же «Импульс» играет и на другой бирже, Bullet. За этот стол может сесть любой: вкладываете сами, прямо на бирже, через нас деньги не идут. В общий счёт двух столов он не входит.</p>
+    <a class="to-strict big" id="poolLink" href="#" target="_blank" rel="noopener">Открыть на бирже Bullet ↗</a>
+  </div>
+  <div id="poolCard"></div>
+</div></section>
+<div class="rail" aria-hidden="true"></div>
+
+<section class="band dark" id="kassa"><div class="wrap kassa">
+  <div>
+    <h2 class="brass">Касса</h2>
+    <p class="sub" style="margin-bottom:22px">Деньги двух столов лежат в общем котле, он поделён на паи. 1 декабря пай стоил 100. Суммы здесь не показываем, только цену пая и доли столов.</p>
+    <div class="plaque"><div class="l">Цена пая</div><div class="v brass num" id="unit"></div><div class="s" id="unitSub"></div></div>
+    <div class="chips" id="chips"></div>
+  </div>
+  <div>
+    <ul class="ledger" id="ledger"></ul>
+    <dl class="house"><dt>Комиссия</dt><dd style="color:var(--chalk)">15 % с новой прибыли, при выводе денег или 31 декабря. Пока не отыгран прошлый минус, комиссии нет</dd><dt>Взнос</dt><dd>паи по цене в момент, когда деньги пришли; у остальных ничего не меняется</dd><dt>Вывод</dt><dd>по цене пая в момент перевода</dd><dt>Деньги</dt><dd>лежат на бирже, на счетах управляющего. Вносит и выводит их он, робот только играет</dd></dl>
+    <p style="margin:26px 0 0"><a class="to-strict big" href="../kabinet/">Касса участника — ваша часть в долларах →</a></p>
+  </div>
+</div></section>
+
+<section class="felt band" id="warmup"><div class="wrap">
+  <h2 class="brass">Разминка</h2>
+  <p class="sub">Здесь роботы играют понарошку, по настоящим ценам. Для каждого заранее задано, сколько сделок он должен сыграть. Красная черта — итог, ниже которого робота снимаем; прочерк значит, что её ещё не назначили. Счёт в ставках.</p>
+  <div class="scroll"><table class="stack" id="ptab"><thead><tr><th>Робот</th><th>Сделок до решения</th><th class="r">Итог</th><th class="r">С комиссиями</th><th class="r">Худшее падение</th><th class="r">Красная черта</th></tr></thead><tbody></tbody></table></div>
+  <p class="small" style="color:var(--mute);margin-top:14px" id="pmade"></p>
+</div></section>
+<div class="rail" aria-hidden="true"></div>
+
+<section class="band dark" id="rules"><div class="wrap">
+  <h2 class="brass">Правила дома</h2>
+  <p class="sub">Не меняются от удачной или неудачной недели.</p>
+  <div class="rules">
+    <div class="rule"><span class="rn brass">I</span><h3>Ставка — около 3 % счёта</h3><p>Перед сделкой робот считает, сколько проиграет, если ошибся, и подбирает размер под это.<span class="worst"></span></p></div>
+    <div class="rule"><span class="rn brass">II</span><h3>Защита ставится сразу</h3><p>Заявка на закрытие уходит на биржу вместе со ставкой и лежит там, даже если робот отключится. Если цена проскочит её рывком, проигрыш будет больше.</p></div>
+    <div class="rule"><span class="rn brass">III</span><h3>Решает число сделок</h3><p>Сколько сделок у стола до разбора и где его красная черта, решено заранее. После удачной недели ставку не поднимаем.</p></div>
+    <div class="rule"><span class="rn brass">IV</span><h3>Проверка до зала</h3><p>Сначала робота прогоняем на ценах прошлых лет с настоящими комиссиями, потом он играет понарошку. Когда пускать за стол с деньгами, решаем сами: «Импульс» уже играет на них, а проверка на трёх монетах ещё идёт.</p></div>
+    <div class="rule"><span class="rn brass">V</span><h3>Комиссия — 15 % с прибыли</h3><p>Только с новой прибыли, при выводе денег или 31 декабря. Пока не отыгран прошлый минус, комиссии нет. Цена пая в кассе показана до неё.</p></div>
+    <div class="rule"><span class="rn brass">VI</span><h3>Проигрыши на виду</h3><p>Проигранные сделки показаны так же, как выигранные. Задним числом ничего не стираем.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer><div class="wrap">
+  <div><span class="brass serif" style="font-weight:700;font-size:20px">Edge Club</span> · edgeclub.one<br>Торговые роботы на криптобирже. <a href="../">Строгая версия</a> — те же цифры без сукна.</div>
+  <div>Прошлые результаты ничего не гарантируют. Роботы торгуют с плечом, то есть сделками больше, чем денег на счёте, и счёт стола можно проиграть полностью. Счета раздельные, но для вас потеря одного — это примерно половина вложенного.</div>
+</div></footer>
+
+<script>
+/* всё, что пришло из data.json и paper.json, — просто текст: разметка из данных не выполняется */
+const esc=v=>typeof v==='string'?v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])):Array.isArray(v)?v.map(esc):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,esc(x)])):v;
+const M='−';
+const f=(x,d=2)=>Math.abs(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=1)=>(x<0?M:(x>0?'+':''))+f(x,d)+' %';
+const rr=x=>x==null?'—':(x<0?M:(x>0?'+':''))+f(x)+'R';
+const st=x=>x==null?'—':Math.abs(x)<.05?'0 ставок':(x<0?M:'+')+f(x,1)+' ставки';
+const plural=(k,a,b,c)=>k%10===1&&k%100!==11?a:(k%10>=2&&k%10<=4&&(k%100<10||k%100>=20)?b:c);
+const META={
+ autobot:{n:'Автобот',suit:'♠',red:false,rank:'A',a:'Ищет момент, когда цена развернулась и пошла в одну сторону, и держит сделку, пока движение не кончится.',m:'эфир · BNB · XRP',since:'1 дек',goal:null,prior:'С 25 июля по 29 ноября играл на пробном счёте: 218 сделок, +46,9 ставки. По дороге падал на 22 ставки. Почти весь плюс дали три сделки.',terms:[['Ставка','около 3 % счёта'],['Сделок сразу','до 3'],['Стоп на день','−15 %']],rot:'-1.4deg'},
+ impulse:{n:'Импульс',suit:'♥',red:true,rank:'K',a:'Заходит после резкого скачка цены. Выходит, когда цена прошла дальше или откатилась на половину скачка. Дольше 6 часов не держит.',m:'эфир',since:'1 дек',goal:60,terms:[['Ставка','около 3 % счёта'],['Сделок сразу','одна, до 6 ч'],['Стоп','после −10 ставок']],rot:'.8deg'},
+ pool:{n:'Импульс · для всех',suit:'♦',red:true,rank:'Q',a:'Тот же «Импульс» на бирже Bullet. Сюда можно вложиться самому.',m:'эфир · биржа Bullet',since:'9 дек',goal:60,terms:[['Ставка','около 3 % счёта'],['Управляющему','15 % прибыли'],['Вывод','без комиссии, через очередь']],rot:'.6deg'}
+};
+function boot(X,PP){
+ const T=X.trades,last=X.idx,S=['autobot','impulse'].map(k=>({k,...META[k],...X.strat[k]}));S[0].share=Math.round(S[0].share);S[1].share=100-S[0].share;
+ const late=X.t&&Date.now()/1000-X.t>(X.daily?26:2)*3600;   /* сервер молчит дольше обычного */
+ const lastDay=X.D[X.D.length-1][0];document.getElementById('stamp').textContent=X.daily?'по '+X.stamp:X.stamp+' МСК';
+ if(late){document.getElementById('openL').textContent='данные задерживаются';document.querySelector('.open i').style.display='none'}
+ {const wt=Math.min(...T.map(t=>t[8]));document.querySelectorAll('.worst').forEach(e=>e.textContent=` Худшая сделка пока ${pct(wt)}.`)}
+ const big=document.getElementById('big');big.textContent=pct(last-100);if(last<100)big.classList.add('neg');document.getElementById('bigSub').textContent=`С 1 декабря, до комиссии: каждые 100 превратились в ${f(last,1)}. Новые взносы на этот процент не влияют.`;
+ const wins=T.filter(t=>t[8]>0).length;
+ document.getElementById('facts').innerHTML=[[pct(X.today),X.daily||late?'за '+lastDay:'сегодня'],...(X.today_closed&&(X.today_closed[0]||!X.daily)?[X.today_closed[0]?[pct(X.today_closed[1]),X.daily?'закрытые сделки за день':'закрыто сегодня']:['0','закрытых сделок сегодня']]:[]),[pct(X.dd),'самое большое падение'],[`${T.length}`,`${plural(T.length,'сделка','сделки','сделок')}: ${wins} в плюс, ${T.length-wins} в минус`]].map(x=>`<div class="${x[0].startsWith(M)?'neg':''}"><b>${x[0]}</b> <span>${x[1]}</span></div>`).join('');
+ /* латунная лента пая */
+ const sp=document.getElementById('spark'),H=X.H;
+ const drawSpark=()=>{const W=sp.clientWidth,Hh=sp.clientHeight,vs=H.map(h=>h[1]),lo=Math.min(...vs,100)-1,hi=Math.max(...vs)+1,t0=H[0][0],t1=H[H.length-1][0];
+  const x=t=>W*(t-t0)/(t1-t0),y=v=>Hh*(1-(v-lo)/(hi-lo));
+  sp.innerHTML=`<defs><linearGradient id="sg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e3c26e" stop-opacity=".35"/><stop offset="1" stop-color="#e3c26e" stop-opacity="0"/></linearGradient></defs><line x1="0" x2="${W}" y1="${y(100)}" y2="${y(100)}" stroke="#9fb4a6" stroke-dasharray="3 4" stroke-opacity=".6"/><polygon fill="url(#sg)" points="0,${Hh} ${H.map(h=>x(h[0]).toFixed(1)+','+y(h[1]).toFixed(1)).join(' ')} ${W},${Hh}"/><polyline fill="none" stroke="#e3c26e" stroke-width="1.6" points="${H.map(h=>x(h[0]).toFixed(1)+','+y(h[1]).toFixed(1)).join(' ')}"/><circle cx="${x(t1)}" cy="${y(last)}" r="3.5" fill="#fff1bf"/><text x="0" y="${y(100)-6}" fill="#9fb4a6" font-size="11" font-family="Inter">100</text>`};
+ new ResizeObserver(drawSpark).observe(sp);
+ /* столы — карты */
+ const bar=(v,m,tt)=>`<span title="${tt}"><i class="${v<0?'n':''}" style="${v<0?'top':'bottom'}:50%;height:${Math.max(2,Math.abs(v)/m*50)}%"></i></span>`;
+ const card=z=>{
+  const tr=(z.tr||T.filter(t=>t[1]===z.n)).slice().reverse(),mx=Math.max(...tr.map(t=>Math.abs(t[8])),1);
+  const idx=`<span class="${z.red?'red':''}">${z.rank}<i>${z.suit}</i></span>`;
+  const prog=z.goal?`<div class="meter" aria-label="${z.k} из ${z.goal} сделок"><b style="width:${Math.min(100,z.k/z.goal*100)}%"></b></div><p class="small">Через ${z.goal} сделок решим, оставлять ли его. Сыграно ${z.k}.</p>`:`<p class="small" style="margin-top:12px">${z.prior}</p>`;
+  return `<article class="card" style="--r:${z.rot}"><div class="idx">${idx}</div><div class="idx b">${idx}</div>
+   <h3>${z.n}</h3><p class="meta">${z.m} · с ${z.since}</p>
+   <div class="res${z.ret<0?' neg':''}">${pct(z.ret)}</div>
+   <div class="row"><span>в ставках <b>${st(z.R).replace(' ставки','').replace(' ставок','')}</b></span>${z.share!=null?`<span>доля денег <b>${f(z.share,0)} %</b></span>`:`<span>сделок <b>${z.k}</b></span>`}</div>
+   <div class="pins">${tr.map(t=>bar(t[8],mx,`${t[0]}: ${pct(t[8])}`)).join('')}</div>
+   <p class="small">${z.k} ${plural(z.k,'сделка','сделки','сделок')}, в плюс ${z.w}. Самое большое падение ${st(z.dd)}</p>
+   ${prog}<dl class="terms">${z.terms.map(t=>`<dt>${t[0]}</dt><dd>${t[1]}</dd>`).join('')}</dl></article>`};
+document.getElementById('cards').innerHTML=S.map(card).join('');
+if(X.pool&&/^https:\/\/app\.bullet\.xyz\//.test(X.pool.url)){document.getElementById('pool').hidden=false;const PO={...META.pool,...X.pool,tr:X.pool.trades};document.getElementById('poolCard').innerHTML=card(PO);document.getElementById('poolLink').href=X.pool.url}
+ /* касса */
+ document.getElementById('unit').textContent=f(last,1);
+ document.getElementById('unitSub').textContent=`до комиссии · 1 декабря — 100 · ${pct(last-100)}`;
+ const chip=(n,face,edge)=>{const h=(n-1)*7+28;let g='';for(let i=0;i<n;i++){const y=h-15-i*7;g+=`<g transform="translate(0 ${y})"><ellipse cx="34" cy="6" rx="30" ry="9" fill="${edge}"/><rect x="4" y="0" width="60" height="6" fill="${edge}"/><ellipse cx="34" cy="0" rx="30" ry="9" fill="${face}"/><ellipse cx="34" cy="0" rx="20" ry="6" fill="none" stroke="rgba(255,255,255,.5)" stroke-dasharray="4 4"/></g>`}return `<svg width="68" height="${h}" viewBox="0 0 68 ${h}" aria-hidden="true">${g}</svg>`};
+ const CH=[['#1b1b1b','#3a3a3a'],['#b51d2a','#7d121c']];
+ document.getElementById('chips').innerHTML=S.map((z,i)=>{const n=Math.max(1,Math.round(z.share/4));return `<figure>${chip(n,CH[i][0],CH[i][1])}<figcaption><b>${f(z.share,0)} %</b>${z.n}</figcaption></figure>`}).join('');
+ document.getElementById('ledger').innerHTML=X.flows.map(x=>`<li><span class="d">${x[0]}</span><span>${x[1]}</span><span class="p brass">по ${f(x[2],1)}</span></li>`).join('');
+ /* разминка */
+ const neg=v=>typeof v==='string'&&v.startsWith(M),nr=v=>typeof v==='string'?v.replace(/R\b/g,''):v,nm=x=>(x||'').replace('WIDESTOP','Широкий стоп').replace('X7 на MOEX','Московская биржа').replace('только лонг','только на рост');
+ const PSUB=[[/^Импульс$/,'эфир, биткоин, солана'],[/ранний вход/,'то же, но входит на 15 секунд раньше'],[/^X7 на MOEX/,'тот же «пробой сессии», 12 рынков, только на рост'],[/^Пробой сессии/,'входит, когда цена выходит за границы прошлых часов'],[/^Рубеж месяца/,'фонды акций США, сделки на стыке месяцев'],[/^WIDESTOP/,'всегда в сделке: то на рост, то на падение']];
+ const sub=n=>(PSUB.find(p=>p[0].test(n||''))||[0,''])[1];   /* описания — только отсюда: рабочие заметки с сервера на страницу не попадают */
+ if(PP&&PP.rows){
+  document.querySelector('#ptab tbody').innerHTML=PP.rows.map(p=>`<tr><td><span class="nm">${nm(p.name)}</span><span class="sb">${sub(p.name)}${p.state==='bad'?' · <span style="color:var(--red-t)">ниже красной черты</span>':''}</span></td><td data-l="Сделок до решения">${p.of?`<span class="prog"><i><b style="width:${Math.min(100,p.n/p.of*100)}%"></b></i>${p.n} из ${p.of}</span>`:`${p.n} ${plural(p.n,'сделка','сделки','сделок')}`}</td><td class="r${neg(p.main)?' neg':''}" data-l="Итог">${nr(p.main)||'—'}</td><td class="r${neg(p.alt)?' neg':''}" data-l="С комиссиями">${nr(p.alt)||'—'}</td><td class="r${neg(p.dd)?' neg':''}" data-l="Худшее падение">${nr(p.dd)||'—'}</td><td class="r" data-l="Красная черта">${nr((p.kill||'—').replace(/^(сумма|с трением|тейкер Bitget|книга Bitget) /,''))}</td></tr>`).join('');
+  document.getElementById('pmade').textContent=`Обновлено ${PP.made}. Строки «Пробой сессии» — это один робот в разных настройках.`;
+ }else document.getElementById('warmup').hidden=true;
+ wheel(T);
+}
+
+/* ---- колесо: перспектива на canvas, без библиотек */
+function wheel(T){
+ const cv=document.getElementById('wheel'),cx=cv.getContext('2d'),fig=cv.parentElement;
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const TR=T.slice().reverse(),N=TR.length,tm=Math.max(...TR.map(t=>Math.abs(t[8])),1),TAU=Math.PI*2,P37=TAU/37;
+ const GOLD='#e3c26e',GOLD2='#b88b34',RED='#c41f2d',BLK='#141414',GRN='#13874f',IVORY='#f4eedf';
+ let W=0,H=0,dpr=1,rot=-.4,yaw=0,el=.66,elT=.66,yawT=0,ball=1.2,run=false,vis=true,tPrev=0;
+ const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;frame()};
+ const P3=(r,a,y)=>{const A=a+rot+yaw,x=r*Math.cos(A),z=r*Math.sin(A),ce=Math.cos(el),se=Math.sin(el);
+  const Y=y*ce+z*se,Z=-y*se+z*ce,d=3.6,k=Math.min(W*.38,H*.42)*d/(d+Z);return [W/2+x*k,H*.48-Y*k,Z]};
+ const fade=z=>Math.max(.45,Math.min(1,.72-z*.3));
+ const poly=(pts,fill,al)=>{cx.globalAlpha=al;cx.fillStyle=fill;cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fill()};
+ const ring=(r,w,c,y=0,al=1)=>{const n=120;cx.strokeStyle=c;cx.lineWidth=w;for(let i=0;i<n;i++){const a=P3(r,i/n*TAU,y),b=P3(r,(i+1)/n*TAU,y);cx.globalAlpha=al*fade((a[2]+b[2])/2);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}};
+ const disc=(r,fill,y=0)=>{const n=96,pts=[];for(let i=0;i<n;i++)pts.push(P3(r,i/n*TAU,y));poly(pts,fill,1)};
+ function frame(){
+  if(!W)return;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);cx.lineCap='round';
+  /* тень колеса на сукне */
+  const c0=P3(0,0,0);cx.globalAlpha=.45;const sh=cx.createRadialGradient(c0[0],c0[1]+H*.04,0,c0[0],c0[1]+H*.04,Math.min(W*.4,H*.5)*1.25);sh.addColorStop(0,'rgba(0,0,0,.7)');sh.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=sh;cx.fillRect(0,0,W,H);
+  /* деревянный обод и латунь */
+  disc(1.14,'#3a1d0f',-.02);disc(1.06,'#5a2e17',0);
+  /* лунки, дальние раньше ближних */
+  const pk=[];for(let k=0;k<37;k++){const a0=k*P37,a1=(k+1)*P37,q=[P3(.74,a0,0),P3(1,a0,0),P3(1,a1,0),P3(.74,a1,0)];pk.push({q,z:(q[0][2]+q[2][2])/2,c:k===0?GRN:(k%2?RED:BLK)})}
+  pk.sort((a,b)=>b.z-a.z).forEach(p=>poly(p.q,p.c,fade(p.z)));
+  for(let k=0;k<37;k++){const a=P3(.74,k*P37,0),b=P3(1,k*P37,0);cx.globalAlpha=fade((a[2]+b[2])/2);cx.strokeStyle=GOLD;cx.lineWidth=1;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}
+  ring(1,2.4,GOLD);ring(.74,1.6,GOLD2);
+  /* конус и латунная крестовина */
+  disc(.73,'#4a2614',0);disc(.5,'#6b3a1e',.03);ring(.5,1.2,GOLD2,.03,.8);
+  for(let k=0;k<4;k++){const a=P3(.08,k*TAU/4,.16),b=P3(.42,k*TAU/4,.07);cx.globalAlpha=1;cx.strokeStyle=GOLD;cx.lineWidth=Math.max(2.5,W/170);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.fillStyle=GOLD;cx.beginPath();cx.arc(b[0],b[1],Math.max(2.5,W/150),0,TAU);cx.fill()}
+  const hub=P3(0,0,.17);const hg=cx.createRadialGradient(hub[0]-3,hub[1]-3,1,hub[0],hub[1],Math.max(8,W/38));hg.addColorStop(0,'#fff1bf');hg.addColorStop(.5,GOLD);hg.addColorStop(1,'#7a5a1e');cx.fillStyle=hg;cx.globalAlpha=1;cx.beginPath();cx.arc(hub[0],hub[1],Math.max(7,W/42),0,TAU);cx.fill();
+  /* шпильки сделок по борту */
+  const pins=TR.map((t,i)=>{const a=(i+.5)/N*TAU+P37*.5,v=t[8],h=v/tm*.42;return {b:P3(1.22,a,0),e:P3(1.22,a,h),v}}).sort((p,q)=>q.b[2]-p.b[2]);
+  for(const z of pins){const al=fade(z.b[2]);cx.globalAlpha=al;cx.strokeStyle=z.v<0?RED:GOLD;cx.lineWidth=Math.max(2,W/190);cx.beginPath();cx.moveTo(z.b[0],z.b[1]);cx.lineTo(z.e[0],z.e[1]);cx.stroke();cx.fillStyle=z.v<0?'#ff6b6b':'#fff1bf';cx.beginPath();cx.arc(z.e[0],z.e[1],Math.max(2.2,W/210),0,TAU);cx.fill()}
+  /* шарик */
+  const bp=P3(.87,ball,.04),br=Math.max(3.5,W/95)*(3.6/(3.6+bp[2]));cx.globalAlpha=1;const bg=cx.createRadialGradient(bp[0]-br*.4,bp[1]-br*.4,br*.1,bp[0],bp[1],br);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#cfc6b0');cx.fillStyle=bg;cx.beginPath();cx.arc(bp[0],bp[1],br,0,TAU);cx.fill();
+  cx.globalAlpha=1;
+ }
+ const loop=t=>{const dt=Math.min(.05,(t-tPrev)/1000||0);tPrev=t;rot+=dt*.16;ball-=dt*.62;el+=(elT-el)*.06;yaw+=(yawT-yaw)*.06;frame();if(run&&vis&&!document.hidden)requestAnimationFrame(loop);else run=false};
+ const go=()=>{if(still||run||!vis||document.hidden)return;run=true;tPrev=performance.now();requestAnimationFrame(loop)};
+ new ResizeObserver(size).observe(cv);
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe(cv);
+ document.addEventListener('visibilitychange',go);
+ if(!still){fig.addEventListener('pointermove',e=>{const r=fig.getBoundingClientRect();elT=.66+((e.clientY-r.top)/r.height-.5)*.24;yawT=((e.clientX-r.left)/r.width-.5)*.5});fig.addEventListener('pointerleave',()=>{elT=.66;yawT=0});go()}
+}
+const get=f=>fetch(f+'?'+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(esc);
+const PAGE_V=2;   /* версия схемы data.json, под которую написана страница */
+const fresh=X=>{if((X.v||1)>PAGE_V&&!/[?&]r=/.test(location.search)){location.replace(location.pathname+'?r='+Date.now()+location.hash);return false}return true};
+/* новые данные — перезагрузка на том же месте; не загрузились — пробуем ещё раз каждые 30 секунд */
+let seen=null;const POS='ec_y:'+location.pathname;
+const load=()=>Promise.all([get('../data.json'),get('../paper.json').catch(()=>null)]).then(([X,PP])=>{
+ if(!fresh(X))return;const key=X.stamp+'|'+(PP?PP.made:'');
+ if(seen===null){seen=key;document.body.classList.remove('nodata');boot(X,PP);let y=null;try{y=sessionStorage.getItem(POS);sessionStorage.removeItem(POS)}catch(e){}
+  if(y!==null){history.scrollRestoration='manual';requestAnimationFrame(()=>requestAnimationFrame(()=>{scrollTo(0,+y);history.scrollRestoration='auto'}))}}
+ else if(key!==seen){try{sessionStorage.setItem(POS,scrollY)}catch(e){}location.reload()}
+}).catch(()=>{if(seen===null){document.body.classList.add('nodata');document.querySelector('h1').textContent='Зал временно закрыт: нет данных';setTimeout(load,30000)}});
+load();setInterval(()=>{if(seen!==null)load()},5*60*1000);
+</script>
+</body>
+</html>

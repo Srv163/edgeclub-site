@@ -1,0 +1,467 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Club · Касса</title>
+<meta name="description" content="Edge Club: вход в кассу участника по коду.">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#0b3a2b">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@500;600;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Касса зала: тот же ночной зал (сукно, латунь, кость), но здесь — деньги участника. Вход по коду; данные лежат на сайте
+   зашифрованными этим кодом и расшифровываются только в браузере. Минусы видны так же, как плюсы. */
+:root{color-scheme:dark;--felt:#0e4634;--felt-d:#082c20;--felt-dd:#061f17;--ivory:#f4eedf;--ivory-2:#e7dcc2;--ink:#17130d;--gold:#e3c26e;--gold-2:#b88b34;--gold-3:#7a5a1e;--red:#c41f2d;--red-t:#ff6b6b;--up:#7fe0a6;--chalk:#ece6d4;--mute:#9fb4a6;--line:rgba(227,194,110,.28)}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:70px}
+body{margin:0;background:var(--felt-dd);color:var(--chalk);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+body *{font-variant-numeric:lining-nums!important}
+a{color:inherit}
+[hidden]{display:none!important}
+.wrap{max-width:1200px;margin:0 auto;padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.serif,h1,h2,h3,.num{font-family:"Cormorant Garamond",Georgia,serif;font-variant-numeric:lining-nums tabular-nums}
+.felt{position:relative;background:radial-gradient(130% 85% at 50% 0%,#18684d 0%,var(--felt) 42%,var(--felt-d) 100%)}
+.felt::before{content:"";position:absolute;inset:0;pointer-events:none;opacity:.22;mix-blend-mode:overlay;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E")}
+.felt>*{position:relative}
+.rail{height:16px;background:linear-gradient(180deg,#4a2615 0%,#2a150b 55%,#170b05 100%);box-shadow:0 -1px 0 rgba(255,255,255,.08) inset,0 6px 14px rgba(0,0,0,.5)}
+.brass{background:linear-gradient(170deg,#fff1bf 0%,var(--gold) 28%,var(--gold-2) 58%,#f0d48a 74%,var(--gold-3) 100%);-webkit-background-clip:text;background-clip:text;color:transparent}
+nav{position:sticky;top:0;z-index:5;background:rgba(6,31,23,.86);backdrop-filter:blur(8px);border-bottom:1px solid var(--line)}
+nav .wrap{display:flex;align-items:center;gap:18px;padding-top:12px;padding-bottom:12px}
+.brand{display:flex;align-items:center;gap:10px;text-decoration:none;font:700 22px/1 "Cormorant Garamond",serif;letter-spacing:.01em}
+.brand small{font:500 13px/1 Inter,sans-serif;color:var(--mute);letter-spacing:.12em;text-transform:uppercase}
+.links{display:flex;gap:18px;margin-left:auto;font-size:15px}
+.links a{color:var(--mute);text-decoration:none;padding:10px 0}
+.links a:hover{color:var(--gold)}
+.pill{display:inline-flex;align-items:center;min-height:42px;padding:0 16px;border:1px solid var(--gold-2);border-radius:999px;color:var(--gold);background:none;text-decoration:none;font:500 14px/1 Inter,sans-serif;white-space:nowrap;cursor:pointer}
+.pill:hover{background:rgba(227,194,110,.1)}
+.pill.first{margin-left:auto}
+.links:not([hidden])+.pill.first{margin-left:0}
+a:focus-visible,button:focus-visible,input:focus-visible,summary:focus-visible{outline:2px solid var(--gold);outline-offset:3px}
+.hero{padding:clamp(28px,5vw,64px) 0 clamp(18px,3vw,36px)}
+.hero .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);gap:20px 40px;align-items:center}
+.open{display:inline-flex;align-items:center;gap:8px;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.open i{width:8px;height:8px;border-radius:50%;background:#4be08a;box-shadow:0 0 10px #4be08a;animation:pulse 2.4s ease-in-out infinite}
+.open i.warn{background:var(--red-t);box-shadow:0 0 10px var(--red-t)}
+@keyframes pulse{50%{opacity:.3}}
+h1{font-weight:600;font-size:clamp(38px,5vw,64px);line-height:1;margin:14px 0 8px;letter-spacing:-.01em;text-wrap:balance}
+h1:focus{outline:none}
+.bignum{font-weight:700;font-size:clamp(60px,8.4vw,112px);line-height:.95;letter-spacing:-.02em;margin:6px 0 4px;white-space:nowrap}
+.lede{color:var(--mute);margin:0;max-width:48ch}
+.facts{display:flex;flex-wrap:wrap;gap:8px 22px;margin:18px 0 0;font-size:15px}
+.facts b{font:700 22px/1 "Cormorant Garamond",serif;color:var(--chalk)}
+.facts .dn b{color:var(--red-t)}
+.facts .up b{color:var(--up)}
+.facts span{color:var(--mute)}
+.wheel{margin:0;height:clamp(320px,36vw,450px);display:flex;flex-direction:column}
+.wheel canvas{flex:1;min-height:0;width:100%;display:block;touch-action:pan-y}
+.wheel figcaption{font-size:13px;color:var(--mute);text-align:center;text-wrap:balance;margin-top:4px}
+/* вход */
+.gate{max-width:470px}
+.gate label.l{display:block;font-size:13px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold);margin:26px 0 8px}
+.code{width:100%;padding:14px 18px;border-radius:14px;border:1px solid var(--gold-2);background:#120e08;color:var(--ivory);font:600 clamp(22px,2.6vw,28px)/1.1 "Cormorant Garamond",serif;letter-spacing:.08em;text-transform:uppercase;box-shadow:0 0 0 5px rgba(18,14,8,.6),0 14px 30px rgba(0,0,0,.4) inset}
+.code::placeholder{color:#5e5440;letter-spacing:.08em}
+.code[aria-invalid="true"]{border-color:var(--red-t)}
+.chk{display:flex;align-items:center;gap:10px;margin:14px 0 0;font-size:15px;color:var(--mute);cursor:pointer;min-height:44px}
+.chk input{width:20px;height:20px;accent-color:var(--gold-2);margin:0}
+.go{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;margin-top:10px;border:0;border-radius:999px;cursor:pointer;color:var(--ink);font:600 16px/1 Inter,sans-serif;background:linear-gradient(170deg,#fff1bf 0%,var(--gold) 35%,var(--gold-2) 100%);box-shadow:0 1px 0 rgba(255,255,255,.6) inset,0 10px 26px rgba(0,0,0,.45);transition:transform .15s,filter .15s}
+.go:hover{filter:brightness(1.06)}
+.go:active{transform:translateY(1px)}
+.go[disabled]{cursor:progress;filter:saturate(.6)}
+.err{min-height:1.6em;margin:14px 0 0;color:var(--red-t);font-size:15px}
+.hint{color:var(--mute);font-size:14px;margin:18px 0 0;max-width:46ch}
+/* касса */
+.band{padding:clamp(40px,6vw,84px) 0}
+.dark{background:linear-gradient(180deg,var(--felt-d),var(--felt-dd))}
+h2{font-weight:600;font-size:clamp(32px,4vw,48px);line-height:1;margin:0 0 8px}
+h3{margin:0}
+.sub{color:var(--mute);margin:0 0 28px;max-width:62ch}
+.tiles{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:18px;margin:0 0 26px}
+.plaque{position:relative;border-radius:16px;padding:18px 20px 16px;background:linear-gradient(160deg,#2b2316,#15110a);box-shadow:0 0 0 1px rgba(227,194,110,.45),0 0 0 5px #120e08,0 0 0 6px rgba(227,194,110,.3),0 18px 40px rgba(0,0,0,.45)}
+.plaque .l{font-size:12px;letter-spacing:.16em;text-transform:uppercase;color:var(--gold)}
+.plaque .v{font:700 clamp(30px,3.2vw,42px)/1.05 "Cormorant Garamond",serif;margin:8px 0 4px;white-space:nowrap;color:var(--chalk);font-variant-numeric:tabular-nums}
+.plaque .v.dn{color:var(--red-t)}.plaque .v.up{color:var(--up)}
+.plaque .s{color:var(--mute);font-size:14px}
+.notes{margin:0 0 22px;padding:0;list-style:none;display:grid;gap:8px}
+.notes li{display:flex;gap:12px;align-items:flex-start;padding:12px 16px;border-radius:12px;background:rgba(196,31,45,.12);border:1px solid rgba(255,107,107,.35);font-size:15px}
+.notes li::before{content:"!";flex:none;display:grid;place-items:center;width:22px;height:22px;border-radius:50%;background:var(--red);color:#fff;font:700 14px/1 Inter,sans-serif}
+.fee{margin:0 0 30px;padding:16px 20px;border-left:3px solid var(--gold-2);background:rgba(227,194,110,.07);border-radius:0 12px 12px 0;max-width:78ch}
+.fee b{color:var(--gold)}
+.chartbox{position:relative;margin:0 0 10px}
+.chartbox h3{font-weight:600;font-size:26px;margin:0 0 10px}
+.chart{display:block;width:100%;height:clamp(220px,28vw,320px);overflow:visible;touch-action:pan-y}
+.tip{position:absolute;pointer-events:none;padding:8px 12px;border-radius:10px;background:#120e08;border:1px solid var(--gold-2);font-size:13px;line-height:1.4;white-space:nowrap;transform:translate(-50%,calc(-100% - 12px));box-shadow:0 10px 24px rgba(0,0,0,.5)}
+.tip b{font:700 18px/1.1 "Cormorant Garamond",serif;color:var(--chalk)}
+.tip span{color:var(--mute)}
+.legend{display:flex;flex-wrap:wrap;gap:6px 20px;font-size:13px;color:var(--mute);margin:6px 0 0}
+.legend i{display:inline-block;width:18px;height:0;border-top:2px solid var(--gold);vertical-align:middle;margin-right:8px}
+.legend i.c{border-top:2px dashed var(--ivory-2);opacity:.7}
+.legend i.m{width:9px;height:9px;border:0;background:var(--gold);transform:rotate(45deg)}
+.ledger{list-style:none;margin:0;padding:0;border-top:1px solid var(--line)}
+.ledger li{display:grid;grid-template-columns:8.5em minmax(0,1fr) auto;gap:14px;padding:14px 0;border-bottom:1px solid var(--line);align-items:baseline}
+.ledger .d{color:var(--gold);font-size:14px}
+.ledger .p{font:700 20px/1.2 "Cormorant Garamond",serif;white-space:nowrap;font-variant-numeric:tabular-nums}
+.ledger .p.dn{color:var(--red-t)}
+.cols{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:36px 56px;align-items:start}
+/* столы */
+.tables{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:32px;max-width:980px}
+.card{--r:0deg;position:relative;background:linear-gradient(180deg,#faf5e9 0%,var(--ivory) 45%,var(--ivory-2) 100%);color:var(--ink);border-radius:16px;padding:26px 24px 48px 46px;transform:rotate(var(--r));box-shadow:0 1px 0 #fff inset,0 0 0 1px rgba(0,0,0,.08),0 22px 44px rgba(0,0,0,.5),0 3px 8px rgba(0,0,0,.35);transition:transform .35s cubic-bezier(.2,.8,.2,1),box-shadow .35s}
+.card:hover{transform:rotate(0) translateY(-6px);box-shadow:0 1px 0 #fff inset,0 0 0 1px rgba(0,0,0,.08),0 32px 60px rgba(0,0,0,.55),0 4px 10px rgba(0,0,0,.35)}
+.idx{position:absolute;left:12px;top:14px;text-align:center;font:700 22px/1 "Cormorant Garamond",serif}
+.idx.b{left:auto;top:auto;right:12px;bottom:14px;transform:rotate(180deg)}
+.idx i{display:block;font-style:normal;font-size:20px;margin-top:2px}
+.red{color:var(--red)}
+.card h3{font-weight:700;font-size:30px;line-height:1;margin:0 0 4px}
+.card .meta{font-size:13px;color:#6d6455;margin:0 0 6px}
+.st{display:inline-flex;align-items:center;gap:8px;font-size:13px;color:#4a4337;margin:0 0 12px}
+.st i{width:8px;height:8px;border-radius:50%;background:#8b8170}
+.st.on i{background:#138a50}.st.warn i{background:#b0162f;border-radius:1px;transform:rotate(45deg)}
+.card .res{font:700 52px/1 "Cormorant Garamond",serif;letter-spacing:-.01em;white-space:nowrap;font-variant-numeric:tabular-nums}
+.card .dl{font-size:15px;margin:6px 0 0;font-weight:600}
+.card .dl.up{color:#137a45}.card .dl.dn{color:var(--red)}
+.kv{margin:14px 0 0;padding-top:12px;border-top:1px dashed rgba(0,0,0,.2);display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px}
+.kv dt{color:#6d6455}.kv dd{margin:0;text-align:right;font-variant-numeric:tabular-nums}
+.kv dd.up{color:#137a45}.kv dd.dn{color:var(--red)}
+.card h4{margin:14px 0 0;font:600 12px/1 Inter,sans-serif;letter-spacing:.14em;text-transform:uppercase;color:#6d6455}
+.card .kv.tm{border-top:0;padding-top:6px;margin-top:4px}
+@media(prefers-reduced-motion:reduce){.card,.card:hover{transition:none;transform:none}.open i{animation:none}.go{transition:none}}
+/* сделки */
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--gold);text-align:left;padding:8px 12px 10px 0;border-bottom:1px solid var(--gold-2);white-space:nowrap;letter-spacing:.04em}
+td{padding:12px 12px 12px 0;border-bottom:1px solid var(--line);vertical-align:top}
+td.r,th.r{text-align:right;white-space:nowrap;font-variant-numeric:tabular-nums}
+td .nm{font:700 19px/1.15 "Cormorant Garamond",serif;color:var(--chalk)}
+td .sb{display:block;color:var(--mute);font-size:13px}
+.side{font-size:12px;letter-spacing:.06em;text-transform:uppercase;margin-left:6px;color:var(--mute)}
+.side.l{color:var(--up)}.side.s{color:var(--red-t)}
+td .pnl{font:700 19px/1.1 "Cormorant Garamond",serif;white-space:nowrap}
+.pnl.up{color:var(--up)}.pnl.dn{color:var(--red-t)}
+.empty{color:var(--mute);margin:0}
+.more{margin-top:18px}
+details{margin-top:34px}
+summary{cursor:pointer;color:var(--gold);font:600 22px/1.2 "Cormorant Garamond",serif;padding:6px 0;list-style-position:outside}
+details .scroll{margin-top:12px}
+.hist{display:flex;gap:4px;flex-wrap:wrap;list-style:none;margin:16px 0 0;padding:0}
+.hist li{min-width:44px;padding:4px 8px;border-radius:999px;text-align:center;font:600 13px/1.4 Inter,sans-serif;background:rgba(127,224,166,.14);color:var(--up)}
+.hist li.dn{background:rgba(255,107,107,.14);color:var(--red-t)}
+.hist li.z{background:rgba(255,255,255,.08);color:var(--mute)}
+footer{padding:36px 0 48px;border-top:1px solid var(--line);font-size:14px;color:var(--mute)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:18px 48px}
+footer p{margin:0 0 10px}
+@media(max-width:960px){.tables{grid-template-columns:minmax(0,1fr)}.card{--r:0deg!important;max-width:560px}.cols{grid-template-columns:minmax(0,1fr)}.tiles{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:760px){.links{display:none}.pill.first{margin-left:auto}.hero .wrap{grid-template-columns:minmax(0,1fr)}.wheel{height:280px}footer .wrap{grid-template-columns:minmax(0,1fr)}
+ .stack thead{display:none}.stack tr{display:grid;padding-block:12px;border-bottom:1px solid var(--line)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--gold);text-align:left}.stack td:first-child{display:block;text-align:left}.stack td:first-child::before{content:none}
+ .ledger li{grid-template-columns:minmax(0,1fr) auto;gap:2px 14px}.ledger li span:nth-child(2){grid-column:1/-1;grid-row:2;color:var(--mute);font-size:14px}}
+@media(max-width:340px){.tiles{grid-template-columns:minmax(0,1fr)}}@media(max-width:420px){.brand small{display:none}}
+</style>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="../zal/"><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><defs><linearGradient id="bg" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff1bf"/><stop offset=".5" stop-color="#e3c26e"/><stop offset="1" stop-color="#7a5a1e"/></linearGradient></defs><circle cx="12" cy="12" r="10.5" fill="none" stroke="url(#bg)" stroke-width="2"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 13.78 1.65 Z" fill="#c41f2d"/><circle cx="12" cy="12" r="3" fill="url(#bg)"/></svg><span class="brass">Edge Club</span><small>касса</small></a>
+  <div class="links" id="links" hidden><a href="#kassa">Касса</a><a href="#tables">Столы</a><a href="#trades">Сделки</a></div>
+  <a class="pill first" href="../zal/" id="toZal">В зал</a>
+  <button class="pill" type="button" id="out" hidden>Выйти</button>
+</div></nav>
+
+<main id="top">
+<!-- ВХОД -->
+<section class="felt hero" id="login"><div class="wrap">
+  <div class="gate">
+    <span class="open"><i></i>касса · вход по коду</span>
+    <h1>Касса участника</h1>
+    <p class="lede">Ваша часть общего счёта в долларах: сколько стоит сейчас, сколько внесено, ваши взносы и выводы, все сделки столов.</p>
+    <form id="gate" novalidate>
+      <label class="l" for="code">Код доступа</label>
+      <input class="code" id="code" name="code" type="text" inputmode="text" autocomplete="off" autocapitalize="characters" autocorrect="off" spellcheck="false" maxlength="24" placeholder="XXXX-XXXX-XXXX-XXXX" aria-describedby="err hint" required>
+      <label class="chk"><input type="checkbox" id="keep" checked> Запомнить на этом устройстве</label>
+      <button class="go" type="submit" id="goBtn">Открыть кассу</button>
+      <p class="err" id="err" role="alert"></p>
+    </form>
+    <p class="hint" id="hint">Код выдаёт управляющий. Данные кассы лежат на сайте зашифрованными, открыть их можно только с кодом. Он есть у вас и у управляющего. Никому его не пересылайте; если потеряли, выдадим новый.</p>
+  </div>
+  <figure class="wheel"><canvas id="wheel0" aria-hidden="true"></canvas><figcaption>Шпильки на борту — закрытые сделки столов: латунь — плюс, красная — минус.</figcaption></figure>
+</div></section>
+
+<!-- КАБИНЕТ -->
+<div id="cab" hidden>
+<section class="felt hero"><div class="wrap">
+  <div>
+    <span class="open"><i id="dot"></i><span id="eyebrow"></span></span>
+    <h1 id="who" tabindex="-1"></h1>
+    <div class="bignum brass num" id="big" aria-live="off"></div>
+    <p class="lede" id="bigSub"></p>
+    <div class="facts" id="facts"></div>
+  </div>
+  <figure class="wheel"><canvas id="wheel1" aria-hidden="true"></canvas><figcaption id="wheelCap"></figcaption></figure>
+</div></section>
+<div class="rail" aria-hidden="true"></div>
+
+<section class="band dark" id="kassa"><div class="wrap">
+  <h2 class="brass" id="kassaH"></h2>
+  <p class="sub" id="kassaSub"></p>
+  <ul class="notes" id="notes"></ul>
+  <div class="tiles" id="tiles"></div>
+  <p class="fee" id="fee" hidden></p>
+  <div class="cols" id="cols">
+    <div class="chartbox" id="chartBox"><h3 id="chartH"></h3><svg class="chart" id="chart" role="img"></svg><div class="tip" id="tip" hidden></div><div class="legend" id="legend"></div></div>
+    <div id="mineBox"><h3 class="serif" style="font-weight:600;font-size:26px;margin:0 0 10px">Ваши взносы и выводы</h3><ul class="ledger" id="mine"></ul></div>
+  </div>
+</div></section>
+<div class="rail" aria-hidden="true"></div>
+
+<section class="felt band" id="tables"><div class="wrap">
+  <h2 class="brass">Столы</h2>
+  <p class="sub" id="tablesSub"></p>
+  <div class="tables" id="cards"></div>
+</div></section>
+<div class="rail" aria-hidden="true"></div>
+
+<section class="band dark" id="trades"><div class="wrap">
+  <h2 class="brass">Сделки</h2>
+  <p class="sub" id="tradesSub"></p>
+  <h3 class="serif" style="font-weight:600;font-size:26px;margin:0 0 10px">Открыты сейчас</h3>
+  <div id="openBox"></div>
+  <h3 class="serif" style="font-weight:600;font-size:26px;margin:36px 0 4px">Закрытые</h3>
+  <ul class="hist" id="strip" aria-label="Результаты последних сделок в долларах, новые слева"></ul>
+  <div class="scroll" style="margin-top:18px"><table class="stack" id="closed"><thead><tr><th>Монета</th><th>Стол</th><th>Закрыта, МСК</th><th class="r">Размер</th><th class="r">Вход</th><th class="r">Выход</th><th>Чем закрыта</th><th class="r">Результат</th></tr></thead><tbody></tbody></table></div>
+  <button class="pill more" type="button" id="moreBtn" hidden></button>
+  <details id="daysBox"><summary>По дням</summary><div class="scroll"><table class="stack" id="days"><thead><tr><th>День</th><th class="r" id="daysB">Стоит</th><th class="r">Внесено</th><th class="r">За день</th></tr></thead><tbody></tbody></table></div></details>
+</div></section>
+</div>
+</main>
+
+<footer><div class="wrap">
+  <div><p><span class="brass serif" style="font-weight:700;font-size:20px">Edge Club</span> · касса</p><p id="footMe">Ваша часть считается паями. Пай — доля общего счёта двух столов; его цена — стоимость обоих счетов вместе с открытыми сделками, делённая на число паёв. Взнос покупает паи, вывод сдаёт их по цене пая в момент перевода, поэтому чужие взносы и выводы вашу сумму не меняют.</p></div>
+  <div><p>Проценты — рост цены пая: как вырос бы доллар, вложенный в начале. Взносы и выводы их не меняют. Доллары — сколько заработано на самом деле.</p><p>Касса обновляется раз в час.</p></div>
+</div></footer>
+
+<script>
+'use strict';
+if(window.top!==window.self){document.documentElement.textContent='';throw 0}   /* в чужой странице касса не открывается */
+const CAB_V=3,KEY='ec_cab',M='−',NB=' ',$=id=>document.getElementById(id);
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const num=(x,d=2)=>Math.abs(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const usd=(x,d=2)=>x==null?'—':(x<-.5*10**-d?M:'')+'$'+num(x,d);
+const sgn=(x,d=2)=>x==null?'—':Math.abs(x)<.5*10**-d?'$'+num(0,d):(x>0?'+':M)+'$'+num(x,d);
+const pct=(x,d=2)=>x==null?'—':(Math.abs(x)<.5*10**-d?'':x>0?'+':M)+num(x,d)+NB+'%';
+const price=v=>v==null?'—':num(v,v>=100?2:v>=1?4:5);
+const cls=v=>v==null||Math.abs(v)<.005?'':v>0?'up':'dn';
+const plural=(k,a,b,c)=>k%10===1&&k%100!==11?a:(k%10>=2&&k%10<=4&&(k%100<10||k%100>=20)?b:c);
+const MON='янв фев мар апр мая июн июл авг сен окт ноя дек'.split(' ');
+const msk=t=>new Date((t+10800)*1000);
+const day=t=>{const d=msk(t);return d.getUTCDate()+NB+MON[d.getUTCMonth()]};
+const hm=t=>{const d=msk(t);return String(d.getUTCHours()).padStart(2,'0')+':'+String(d.getUTCMinutes()).padStart(2,'0')};
+const dt=t=>day(t)+' '+hm(t);
+const dur=(t0,t1)=>{if(t0==null)return'';const m=Math.max(0,Math.floor((t1-t0)/60));return m<60?m+NB+'мин':m<2880?Math.floor(m/60)+NB+'ч '+String(m%60).padStart(2,'0')+NB+'м':Math.floor(m/1440)+NB+'дн'};
+const units=v=>Math.abs(v-Math.round(v))<.005?num(Math.round(v),0)+' '+plural(Math.round(v),'пай','пая','паёв'):num(v)+' пая';
+const isoDay=s=>{const [y,m,d]=s.split('-').map(Number);return d+NB+MON[m-1]};
+
+/* ---- шифр: тот же, что seal() в board.py (PBKDF2-SHA256 200 000 → AES-256-GCM, внутри gzip JSON) */
+const norm=c=>c.toUpperCase().replace(/[^0-9A-Z]/g,'');
+const hex=b=>[...new Uint8Array(b)].map(x=>x.toString(16).padStart(2,'0')).join('');
+async function openCab(code){
+ if(!(window.crypto&&crypto.subtle&&window.DecompressionStream))throw 'old';
+ const enc=new TextEncoder(),c=norm(code);
+ if(c.length<16)throw 'nf';
+ const id=hex(await crypto.subtle.digest('SHA-256',enc.encode('edgeclub/cab/'+c))).slice(0,24);
+ let r;try{r=await fetch('k/'+id+'.bin?'+Date.now(),{cache:'no-store'})}catch(e){throw 'net'}
+ if(r.status===404)throw 'nf';if(!r.ok)throw 'net';
+ const b=new Uint8Array(await r.arrayBuffer());
+ if(b.length<48||b[0]!==69||b[1]!==67||b[2]!==49||b[3]!==0)throw 'nf';
+ const base=await crypto.subtle.importKey('raw',enc.encode(c),'PBKDF2',false,['deriveKey']);
+ const key=await crypto.subtle.deriveKey({name:'PBKDF2',salt:b.slice(4,20),iterations:200000,hash:'SHA-256'},base,{name:'AES-GCM',length:256},false,['decrypt']);
+ let pt;try{pt=await crypto.subtle.decrypt({name:'AES-GCM',iv:b.slice(20,32),additionalData:b.slice(0,4)},key,b.slice(32))}catch(e){throw 'nf'}
+ return JSON.parse(await new Response(new Blob([pt]).stream().pipeThrough(new DecompressionStream('gzip'))).text());
+}
+
+/* ---- колесо: перспектива на canvas, как в зале; шпильки — сделки */
+function Wheel(cv){
+ const cx=cv.getContext('2d'),fig=cv.parentElement,still=matchMedia('(prefers-reduced-motion: reduce)').matches,TAU=Math.PI*2,P37=TAU/37;
+ const GOLD='#e3c26e',GOLD2='#b88b34',RED='#c41f2d',BLK='#141414',GRN='#13874f';
+ let V=[],tm=1,W=0,H=0,dpr=1,rot=-.4,yaw=0,el=.66,elT=.66,yawT=0,ball=1.2,run=false,vis=true,tPrev=0,boost=1,boostT=1;
+ const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;frame()};
+ const P3=(r,a,y)=>{const A=a+rot+yaw,x=r*Math.cos(A),z=r*Math.sin(A),ce=Math.cos(el),se=Math.sin(el);const Y=y*ce+z*se,Z=-y*se+z*ce,d=3.6,k=Math.min(W*.38,H*.42)*d/(d+Z);return [W/2+x*k,H*.48-Y*k,Z]};
+ const fade=z=>Math.max(.45,Math.min(1,.72-z*.3));
+ const poly=(pts,fill,al)=>{cx.globalAlpha=al;cx.fillStyle=fill;cx.beginPath();pts.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fill()};
+ const ring=(r,w,c,y=0,al=1)=>{const n=120;cx.strokeStyle=c;cx.lineWidth=w;for(let i=0;i<n;i++){const a=P3(r,i/n*TAU,y),b=P3(r,(i+1)/n*TAU,y);cx.globalAlpha=al*fade((a[2]+b[2])/2);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}};
+ const disc=(r,fill,y=0)=>{const n=96,pts=[];for(let i=0;i<n;i++)pts.push(P3(r,i/n*TAU,y));poly(pts,fill,1)};
+ function frame(){
+  if(!W)return;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);cx.lineCap='round';
+  const c0=P3(0,0,0);cx.globalAlpha=.45;const sh=cx.createRadialGradient(c0[0],c0[1]+H*.04,0,c0[0],c0[1]+H*.04,Math.min(W*.4,H*.5)*1.25);sh.addColorStop(0,'rgba(0,0,0,.7)');sh.addColorStop(1,'rgba(0,0,0,0)');cx.fillStyle=sh;cx.fillRect(0,0,W,H);
+  disc(1.14,'#3a1d0f',-.02);disc(1.06,'#5a2e17',0);
+  const pk=[];for(let k=0;k<37;k++){const a0=k*P37,a1=(k+1)*P37,q=[P3(.74,a0,0),P3(1,a0,0),P3(1,a1,0),P3(.74,a1,0)];pk.push({q,z:(q[0][2]+q[2][2])/2,c:k===0?GRN:(k%2?RED:BLK)})}
+  pk.sort((a,b)=>b.z-a.z).forEach(p=>poly(p.q,p.c,fade(p.z)));
+  for(let k=0;k<37;k++){const a=P3(.74,k*P37,0),b=P3(1,k*P37,0);cx.globalAlpha=fade((a[2]+b[2])/2);cx.strokeStyle=GOLD;cx.lineWidth=1;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}
+  ring(1,2.4,GOLD);ring(.74,1.6,GOLD2);
+  disc(.73,'#4a2614',0);disc(.5,'#6b3a1e',.03);ring(.5,1.2,GOLD2,.03,.8);
+  for(let k=0;k<4;k++){const a=P3(.08,k*TAU/4,.16),b=P3(.42,k*TAU/4,.07);cx.globalAlpha=1;cx.strokeStyle=GOLD;cx.lineWidth=Math.max(2.5,W/170);cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke();cx.fillStyle=GOLD;cx.beginPath();cx.arc(b[0],b[1],Math.max(2.5,W/150),0,TAU);cx.fill()}
+  const hub=P3(0,0,.17);const hg=cx.createRadialGradient(hub[0]-3,hub[1]-3,1,hub[0],hub[1],Math.max(8,W/38));hg.addColorStop(0,'#fff1bf');hg.addColorStop(.5,GOLD);hg.addColorStop(1,'#7a5a1e');cx.fillStyle=hg;cx.globalAlpha=1;cx.beginPath();cx.arc(hub[0],hub[1],Math.max(7,W/42),0,TAU);cx.fill();
+  const N=V.length,pins=V.map((v,i)=>{const a=(i+.5)/N*TAU+P37*.5,h=v/tm*.42;return {b:P3(1.22,a,0),e:P3(1.22,a,h),v}}).sort((p,q)=>q.b[2]-p.b[2]);
+  for(const z of pins){cx.globalAlpha=fade(z.b[2]);cx.strokeStyle=z.v<0?RED:GOLD;cx.lineWidth=Math.max(2,W/190);cx.beginPath();cx.moveTo(z.b[0],z.b[1]);cx.lineTo(z.e[0],z.e[1]);cx.stroke();cx.fillStyle=z.v<0?'#ff6b6b':'#fff1bf';cx.beginPath();cx.arc(z.e[0],z.e[1],Math.max(2.2,W/210),0,TAU);cx.fill()}
+  const bp=P3(.87,ball,.04),br=Math.max(3.5,W/95)*(3.6/(3.6+bp[2]));cx.globalAlpha=1;const bg=cx.createRadialGradient(bp[0]-br*.4,bp[1]-br*.4,br*.1,bp[0],bp[1],br);bg.addColorStop(0,'#fff');bg.addColorStop(1,'#cfc6b0');cx.fillStyle=bg;cx.beginPath();cx.arc(bp[0],bp[1],br,0,TAU);cx.fill();
+  cx.globalAlpha=1;
+ }
+ const loop=t=>{const dt=Math.min(.05,(t-tPrev)/1000||0);tPrev=t;boost+=(boostT-boost)*.05;rot+=dt*.16*boost;ball-=dt*.62*boost;el+=(elT-el)*.06;yaw+=(yawT-yaw)*.06;frame();if(run&&vis&&!document.hidden)requestAnimationFrame(loop);else run=false};
+ const go=()=>{if(still||run||!vis||document.hidden||!cv.offsetParent)return;run=true;tPrev=performance.now();requestAnimationFrame(loop)};
+ new ResizeObserver(()=>{size();go()}).observe(cv);
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe(cv);
+ document.addEventListener('visibilitychange',go);
+ if(!still){fig.addEventListener('pointermove',e=>{const r=fig.getBoundingClientRect();elT=.66+((e.clientY-r.top)/r.height-.5)*.24;yawT=((e.clientX-r.left)/r.width-.5)*.5});fig.addEventListener('pointerleave',()=>{elT=.66;yawT=0})}
+ return {set(v){V=v.filter(x=>x!=null);tm=Math.max(...V.map(Math.abs),1e-9);frame();go()},spin(b){boostT=b;go()}};
+}
+
+/* ---- график: у человека — его деньги и внесено, у общего счёта — как вырос бы $100 */
+function chart(rows,kind,marks){
+ const svg=$('chart'),tip=$('tip'),box=$('chartBox');
+ if(!rows||rows.length<12||rows.at(-1)[0]-rows[0][0]<3000){svg.hidden=true;$('legend').innerHTML='';tip.hidden=true;
+  if(!$('chartEmpty'))svg.insertAdjacentHTML('afterend','<p class="empty" id="chartEmpty">График появится через час после первого взноса, когда накопится история.</p>');return}
+ svg.hidden=false;$('chartEmpty')?.remove();
+ const me=kind==='me';
+ svg.setAttribute('aria-label',me?'Ваша часть и внесённые деньги по времени; по дням — в таблице «По дням»':'Как вырос бы $100, вложенный в начале; по дням — в таблице «По дням»');
+ $('legend').innerHTML=me?'<span><i></i>ваша часть</span><span><i class="c"></i>внесено</span><span><i class="m"></i>взнос или вывод</span>':'<span><i></i>$100 в начале</span><span><i class="c"></i>100 — без изменений</span><span><i class="m"></i>взнос или вывод в счёт</span>';
+ let X=[];
+ const draw=()=>{
+  const W=svg.clientWidth,H=svg.clientHeight;if(!W)return;
+  const L=me?62:44,R=8,T=10,B=24,t0=rows[0][0],t1=rows.at(-1)[0];
+  const vs=me?rows.flatMap(r=>[r[1],r[2]]):rows.map(r=>r[1]).concat(100);
+  let lo=Math.min(...vs),hi=Math.max(...vs);const sp=(hi-lo)||Math.abs(hi)*.02||1;lo-=sp*.1;hi+=sp*.12;
+  const x=t=>L+(W-L-R)*(t-t0)/((t1-t0)||1),y=v=>T+(H-T-B)*(1-(v-lo)/(hi-lo));
+  X=rows.map(r=>x(r[0]));
+  let g='';
+  for(let i=0;i<=3;i++){const v=lo+(hi-lo)*(.08+i*.28),yy=y(v);g+=`<line x1="${L}" x2="${W-R}" y1="${yy}" y2="${yy}" stroke="rgba(227,194,110,.12)"/><text x="${L-8}" y="${yy+4}" text-anchor="end" fill="#9fb4a6" font-size="11" font-family="Inter">${me?usd(v,0):num(v,0)}</text>`}
+  const ds=[...new Set(rows.map(r=>day(r[0])))];const step=Math.max(1,Math.ceil(ds.length/6));let seen=new Set(),k=0;
+  for(const r of rows){const d=day(r[0]);if(seen.has(d))continue;seen.add(d);if(k++%step)continue;g+=`<text x="${x(r[0])}" y="${H-6}" text-anchor="middle" fill="#9fb4a6" font-size="11" font-family="Inter">${d}</text>`}
+  const line=rows.map(r=>x(r[0]).toFixed(1)+','+y(r[1]).toFixed(1)).join(' ');
+  const base=me?'':`<line x1="${L}" x2="${W-R}" y1="${y(100)}" y2="${y(100)}" stroke="#e7dcc2" stroke-opacity=".55" stroke-dasharray="4 5"/>`;
+  let cont='';if(me){let p='';rows.forEach((r,i)=>{p+=(i?` L${x(r[0]).toFixed(1)},${y(rows[i-1][2]).toFixed(1)} L`:'M')+x(r[0]).toFixed(1)+','+y(r[2]).toFixed(1)});cont=`<path d="${p}" fill="none" stroke="#e7dcc2" stroke-opacity=".6" stroke-width="1.4" stroke-dasharray="5 5"/>`}
+  const mk=(marks||[]).filter(m=>m[0]>=t0&&m[0]<=t1).map(m=>{const i=rows.findIndex(r=>r[0]>=m[0]),r=rows[Math.max(0,i)];return `<rect x="${x(m[0])-4.5}" y="${y(r[1])-4.5}" width="9" height="9" fill="#e3c26e" stroke="#120e08" transform="rotate(45 ${x(m[0])} ${y(r[1])})"><title>${dt(m[0])}: ${sgn(m[1])}</title></rect>`}).join('');
+  svg.innerHTML=`<defs><linearGradient id="cg" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#e3c26e" stop-opacity=".32"/><stop offset="1" stop-color="#e3c26e" stop-opacity="0"/></linearGradient></defs>${g}${base}<polygon fill="url(#cg)" points="${x(t0)},${H-B} ${line} ${x(t1)},${H-B}"/>${cont}<polyline fill="none" stroke="#e3c26e" stroke-width="2" stroke-linejoin="round" points="${line}"/>${mk}<line id="cx" y1="${T}" y2="${H-B}" stroke="#e3c26e" stroke-opacity=".5" visibility="hidden"/><circle id="cdot" r="4.5" fill="#fff1bf" stroke="#120e08" visibility="hidden"/><circle cx="${x(t1)}" cy="${y(rows.at(-1)[1])}" r="4" fill="#fff1bf"/>`;
+  svg._y=y;
+ };
+ new ResizeObserver(draw).observe(svg);draw();
+ const show=e=>{if(!X.length)return;const r=svg.getBoundingClientRect(),px=e.clientX-r.left;let i=0,b=1e9;X.forEach((v,j)=>{const d=Math.abs(v-px);if(d<b){b=d;i=j}});
+  const row=rows[i],yy=svg._y(row[1]);const cxl=svg.querySelector('#cx'),cd=svg.querySelector('#cdot');cxl.setAttribute('x1',X[i]);cxl.setAttribute('x2',X[i]);cxl.setAttribute('visibility','visible');cd.setAttribute('cx',X[i]);cd.setAttribute('cy',yy);cd.setAttribute('visibility','visible');
+  tip.hidden=false;tip.innerHTML=me?`<b>${usd(row[1])}</b> <span>· внесено ${usd(row[2])}</span><br><span>${dt(row[0])} МСК</span>`:`<b>$${num(row[1])}</b> <span>из $100</span><br><span>${dt(row[0])} МСК</span>`;
+  const bx=box.getBoundingClientRect();tip.style.left=Math.min(Math.max(X[i]+r.left-bx.left,90),bx.width-90)+'px';tip.style.top=(yy+r.top-bx.top)+'px'};
+ const hide=()=>{tip.hidden=true;svg.querySelector('#cx')?.setAttribute('visibility','hidden');svg.querySelector('#cdot')?.setAttribute('visibility','hidden')};
+ svg.onpointermove=show;svg.onpointerdown=show;svg.onpointerleave=hide;
+}
+
+/* ---- касса */
+const SUIT=[['♠','A',false,'-1.2deg'],['♥','K',true,'.8deg'],['♣','Q',false,'-.6deg'],['♦','J',true,'.6deg']];
+const coin=(s,d)=>`<span class="nm">${esc(s)}</span><span class="side ${d>0?'l':'s'}">${d>0?'лонг':'шорт'}</span>`;
+let W0,W1,CODE=null,CUR=null,ALL=false;
+function tile(l,v,s,c=''){return `<div class="plaque"><div class="l">${l}</div><div class="v ${c}">${v}</div><div class="s">${s}</div></div>`}
+function countUp(el,to){
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;if(to==null||still){el.textContent=usd(to);return}
+ const t0=performance.now(),D=900;const f=t=>{const k=Math.min(1,(t-t0)/D),e=1-Math.pow(1-k,3);el.textContent=usd(to*e);if(k<1)requestAnimationFrame(f)};requestAnimationFrame(f);
+}
+function show(C,first){
+ CUR=C;const me=C.me,P=C.pot,Hd=me||P,since=Hd.since?'с '+day(Hd.since):'';
+ document.title='Edge Club · '+(me?C.title:'Общий счёт');
+ $('dot').className=(Hd.notes||[]).length?'warn':'';
+ $('eyebrow').textContent=(me?'ваш счёт':'общий кабинет')+' · '+dt(C.stamp)+' МСК';
+ $('who').textContent=me?C.title:'Общий счёт';
+ if(first)countUp($('big'),Hd.bal);else $('big').textContent=usd(Hd.bal);
+ $('bigSub').textContent=me?'Ваша часть двух столов вместе с открытыми сделками, до комиссии.':'Баланс двух столов вместе с открытыми сделками.';
+ const g=Hd.gnow!=null?(Hd.gnow-1)*100:null;
+ $('facts').innerHTML=[[sgn(Hd.res),'результат',cls(Hd.res)],[pct(g),'пай '+since,cls(g)],[Hd.today!=null?sgn(Hd.today):'—','сегодня',cls(Hd.today)]].map(x=>`<div class="${x[2]}"><b>${x[0]}</b> <span>${x[1]}</span></div>`).join('');
+ const pins=P.trades.map(t=>t[9]).filter(v=>v!=null);W1.set(pins);
+ $('wheelCap').textContent=pins.length?`${P.n} ${plural(P.n,'закрытая сделка','закрытые сделки','закрытых сделок')} ${P.part?'с вашими деньгами':'столов'}, в плюс ${P.wins}: латунь — плюс, красная — минус.`:(P.part?'Закрытых сделок с вашими деньгами пока нет.':'Закрытых сделок пока нет.');
+ /* плашки */
+ $('kassaH').textContent=me?'Ваша касса':'Касса';
+ $('kassaSub').textContent=me?'Деньги — ваши, проценты — рост пая. Цифры те же, что на табло счёта.':'Весь общий счёт двух столов.';
+ $('notes').innerHTML=(Hd.notes||[]).map(n=>`<li>${esc(n)}</li>`).join('');
+ const dsub=Hd.today!=null?(Hd.today_pct!=null?pct(Hd.today_pct):''):(!Hd.unexp&&(Hd.ok||!me)?'появится завтра':'уточняется');
+ const tc=Hd.today_closed,T=[['За сегодня',Hd.today!=null?sgn(Hd.today):'—',dsub+(tc?'<br>'+(tc[1]?`закрыто сегодня: ${sgn(tc[0])}`:'закрытых сегодня сделок нет'):''),cls(Hd.today)]];
+ if(me&&me.share!=null)T.push(['Ваша доля',Hd.ok?num(me.share)+NB+'%':'—',Hd.ok?`${units(me.units)} по ${usd(me.price,4)}`:'уточняется']);
+ else if(me)T.push(['Ваши паи',Hd.ok?units(me.units):'—',Hd.ok?`по ${usd(me.price,4)} за пай`:'уточняется']);
+ else T.push(['Закрыто сделок',String(P.n),P.n?`в плюс ${P.wins}`:'пока ни одной']);
+ T.push(['Наибольшая просадка',Hd.dd?num(Hd.dd[0],1)+NB+'%':'—',Hd.dd?`от пика, ${usd(Hd.dd[1])}`:'',Hd.dd&&Hd.dd[0]>0?'dn':'']);
+ T.push(['Внесено',(me?me.rows.length:1)?usd(Hd.contrib):'—',since]);
+ $('tiles').innerHTML=T.map(x=>tile(...x)).join('');
+ const fee=$('fee');
+ if(me){fee.hidden=false;fee.innerHTML=me.rate<=0?`<b>Комиссия управляющего для вас — 0${NB}%.</b>`:`<b>Комиссия управляющего — ${num(me.rate*100,0)}${NB}% от прибыли сверх высшей точки.</b> Удерживается паями при выводе или 31 декабря; за отыгрыш просадки второй раз не берётся.`+(Hd.ok&&me.fee_now!=null?` Если удержать сейчас — ${usd(me.fee_now)}, ваша часть после этого ${usd(Hd.bal-me.fee_now)}.`:'')}else fee.hidden=true;
+ $('chartH').textContent=me?'Ваша часть по времени':(since?`Как вырос бы $100, вложенный ${since.slice(2)}`:'Как вырос бы $100');
+ chart(me?me.chart:P.chart,me?'me':'pot',Hd.marks);
+ $('mineBox').hidden=!me;$('cols').style.gridTemplateColumns=me?'':'minmax(0,1fr)';
+ if(me)$('mine').innerHTML=me.rows.slice().reverse().map(r=>{const fee=r[4],w=fee?(r[3]<0?'Комиссия управляющего':'Комиссия получена'):r[1]>=0?'Взнос':'Вывод';
+  return `<li><span class="d">${dt(r[0])}</span><span>${w} ${usd(Math.abs(r[1]))} по цене пая ${usd(r[2],4)}</span><span class="p ${r[3]<0?'dn':'brass'}">${r[3]<0?M:'+'}${units(Math.abs(r[3]))}</span></li>`}).join('')||'<li><span class="empty">Взносов пока нет.</span></li>';
+ /* столы */
+ $('tablesSub').innerHTML=P.part?'Ваша часть каждого стола: сколько ваших денег на нём сейчас и что они заработали. Сумма по столам — ваша касса выше.':me?`Весь общий счёт двух столов${Hd.ok&&me.share!=null?`: ваша часть в нём <b style="color:var(--chalk)">${num(me.share)}${NB}%</b>`:''}. Суммы на картах и в сделках — всего счёта, а не ваши.`:'Два робота, у каждого свой счёт на бирже. Суммы — в долларах счёта.';
+ $('cards').innerHTML=P.cards.map((c,i)=>{const [s,rk,red,rot]=SUIT[i%4],ix=`<span class="${red?'red':''}">${rk}<i>${s}</i></span>`;
+  const kv=[[P.part?'Вложено':'Внесено',usd(c.contrib),''],['Закрытые сделки',c.closed!=null?sgn(c.closed):'—',cls(c.closed)],['Открытые сделки',c.open!=null?sgn(c.open):'—',cls(c.open)],['Фандинг и округления',sgn(c.other),cls(c.other)],[P.part?'Ваших сделок':'Сделок',c.n?`${c.n}, в плюс ${c.w}`:'0','']];
+  return `<article class="card" style="--r:${rot}"><div class="idx">${ix}</div><div class="idx b">${ix}</div><h3>${esc(c.name)}</h3>${c.about?`<p class="meta">${esc(c.about)}</p>`:''}
+   <p class="st ${esc(c.st[0])}"><i></i>${esc(c.st[1])}</p><div class="res">${usd(c.bal)}</div><p class="dl ${cls(c.res)}">${sgn(c.res)} (${pct(c.rp)})</p>
+   <dl class="kv">${kv.map(k=>`<dt>${k[0]}</dt><dd class="${k[2]}">${k[1]}</dd>`).join('')}</dl>
+   ${c.terms&&c.terms.length?`<h4>Условия</h4><dl class="kv tm">${c.terms.map(k=>`<dt>${esc(k[0])}</dt><dd>${esc(k[1])}</dd>`).join('')}</dl>`:''}</article>`}).join('');
+ /* сделки */
+ $('tradesSub').textContent=P.part?'Суммы — ваша часть: размер и результат сделки × ваша доля в счёте на момент закрытия; сделки до вашего первого взноса не показаны. Открытые пересчитываются по цене биржи.':'Суммы — всего счёта стола. Открытые пересчитываются по цене биржи, закрытые — по журналу стратегии.';
+ $('openBox').innerHTML=P.open.length?`<div class="scroll"><table class="stack"><thead><tr><th>Монета</th><th>Стол</th><th class="r">Размер</th><th class="r">Вход</th><th class="r">Сейчас</th><th class="r">Результат</th></tr></thead><tbody>${P.open.map(p=>`<tr><td>${coin(p[0],p[1])}</td><td data-l="Стол">${esc(p[2])}</td><td class="r" data-l="Размер">${usd(p[3],0)}</td><td class="r" data-l="Вход">${price(p[4])}</td><td class="r" data-l="Сейчас">${price(p[5])}</td><td class="r" data-l="Результат"><span class="pnl ${cls(p[6])}">${sgn(p[6])}</span></td></tr>`).join('')}</tbody></table></div>`:`<p class="empty">${P.open_ok?'Сейчас открытых сделок нет.':'Открытые сделки временно не видны.'}</p>`;
+ $('strip').innerHTML=P.trades.slice(0,30).map(t=>{const v=t[9],c=v==null||Math.abs(v)<.005?'z':v>0?'':'dn';return `<li class="${c}" title="${esc(t[0])}, ${dt(t[4])}">${v==null?'?':sgn(v,Math.abs(v)>=100?0:1).replace('$','')}</li>`}).join('');
+ drawClosed();
+ $('daysB').textContent=me?'Стоит':'Баланс';
+ $('days').tBodies[0].innerHTML=Hd.days.slice().reverse().map(d=>`<tr><td>${isoDay(d[0])}</td><td class="r" data-l="${me?'Стоит':'Баланс'}">${usd(d[1])}</td><td class="r" data-l="Внесено">${usd(d[2])}</td><td class="r" data-l="За день"><span class="pnl ${cls(d[3])}">${sgn(d[3])}</span>${d[4]!=null?`<span class="sb">${pct(d[4])}</span>`:''}</td></tr>`).join('');
+ $('daysBox').hidden=!Hd.days.length;
+ $('footMe').hidden=!me;
+}
+function drawClosed(){
+ const P=CUR.pot,L=ALL?P.trades:P.trades.slice(0,30);
+ $('closed').tBodies[0].innerHTML=L.length?L.map(t=>`<tr><td>${coin(t[0],t[1])}</td><td data-l="Стол">${esc(t[2])}</td><td data-l="Закрыта, МСК">${dt(t[4])}<span class="sb">${dur(t[3],t[4])}</span></td><td class="r" data-l="Размер">${usd(t[5],0)}</td><td class="r" data-l="Вход">${price(t[6])}</td><td class="r" data-l="Выход">${price(t[7])}</td><td data-l="Чем закрыта">${esc(t[8])}</td><td class="r" data-l="Результат"><span class="pnl ${cls(t[9])}">${t[9]!=null?sgn(t[9]):'уточняется'}</span></td></tr>`).join(''):'<tr><td colspan="8" class="empty">Закрытых сделок пока нет.</td></tr>';
+ const b=$('moreBtn'),more=P.trades.length>30;b.hidden=!more;b.textContent=ALL?'Показать последние 30':`Показать все ${P.trades.length}`+(P.n>P.trades.length?` из ${P.n}`:'');
+}
+$('moreBtn').onclick=()=>{ALL=!ALL;drawClosed()};
+
+/* ---- вход и выход */
+const ERR={nf:'Код не подошёл. Проверьте буквы и цифры: регистр и дефисы не важны.',net:'Нет связи с сайтом. Попробуйте ещё раз через минуту.',old:'Этот браузер не умеет расшифровывать кассу. Обновите его или откройте страницу в свежем Chrome, Safari или Firefox.'};
+function enter(C){
+ $('login').hidden=true;$('cab').hidden=false;$('links').hidden=false;$('out').hidden=false;
+ if(!W1)W1=Wheel($('wheel1'));ALL=false;show(C,true);window.scrollTo(0,0);$('who').focus({preventScroll:true});
+}
+function leave(msg){
+ CODE=null;CUR=null;try{localStorage.removeItem(KEY)}catch(e){}
+ $('cab').hidden=true;$('login').hidden=false;$('links').hidden=true;$('out').hidden=true;
+ ['facts','tiles','notes','mine','cards','openBox','strip'].forEach(i=>$(i).innerHTML='');$('closed').tBodies[0].innerHTML='';$('days').tBodies[0].innerHTML='';$('chart').innerHTML='';$('big').textContent='';
+ document.title='Edge Club · Касса';$('code').value='';$('err').textContent=msg||'';$('code').focus();
+}
+async function attempt(code,remember,quiet){
+ const btn=$('goBtn'),err=$('err'),inp=$('code');
+ err.textContent='';inp.removeAttribute('aria-invalid');btn.disabled=true;btn.textContent='Колесо крутится…';W0&&W0.spin(7);
+ try{
+  const C=await openCab(code);
+  if((C.v||1)>CAB_V&&!/[?&]r=/.test(location.search)){sessionStorage.setItem(KEY,code);location.replace(location.pathname+'?r='+Date.now());return}
+  CODE=code;try{remember?localStorage.setItem(KEY,code):localStorage.removeItem(KEY)}catch(e){}
+  enter(C);
+ }catch(e){
+  if(!quiet||e!=='nf'){err.textContent=ERR[e]||ERR.net;inp.setAttribute('aria-invalid','true')}
+  if(e==='nf')try{localStorage.removeItem(KEY)}catch(x){}
+ }finally{btn.disabled=false;btn.textContent='Открыть кассу';W0&&W0.spin(1)}
+}
+$('code').addEventListener('input',e=>{const el=e.target,end=el.selectionStart===el.value.length,c=norm(el.value).slice(0,16);const f=c.replace(/(.{4})(?=.)/g,'$1-');if(f!==el.value&&end)el.value=f});
+$('gate').addEventListener('submit',e=>{e.preventDefault();const c=$('code').value;if(norm(c).length<16){$('err').textContent='В коде 16 знаков: четыре группы по четыре.';$('code').setAttribute('aria-invalid','true');$('code').focus();return}attempt(c,$('keep').checked)});
+$('out').onclick=()=>leave();
+/* обновление: раз в 5 минут перечитываем файл кассы */
+setInterval(()=>{if(!CODE||document.hidden)return;openCab(CODE).then(C=>{if(C.stamp!==CUR.stamp)show(C,false)}).catch(e=>{if(e==='nf')leave('Доступ по этому коду закрыт. Если это ошибка — напишите управляющему.')})},5*60*1000);
+
+/* старт: колесо входа со сделками зала (проценты из открытых данных), потом код из ссылки или запомненный */
+W0=Wheel($('wheel0'));
+fetch('../data.json?'+Date.now(),{cache:'no-store'}).then(r=>r.json()).then(X=>W0.set((X.trades||[]).slice().reverse().map(t=>t[8]))).catch(()=>{});
+function start(){
+ let c=null,rem=true;const h=location.hash.match(/^#k=([0-9A-Za-z-]+)/);
+ if(h){c=h[1];history.replaceState(null,'',location.pathname+location.search)}
+ try{c=c||sessionStorage.getItem(KEY);sessionStorage.removeItem(KEY)}catch(e){}
+ if(!c){try{c=localStorage.getItem(KEY)}catch(e){}}
+ if(c){$('code').value=norm(c).replace(/(.{4})(?=.)/g,'$1-');attempt(c,rem,!h)}
+}
+start();
+addEventListener('hashchange',()=>{if(/^#k=/.test(location.hash))start()});
+</script>
+</body>
+</html>

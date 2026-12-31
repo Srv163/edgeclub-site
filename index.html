@@ -1,0 +1,361 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Edge Club — два торговых робота на криптобирже</title>
+<meta name="description" content="Edge Club — два торговых робота, которые сами торгуют криптовалютой на бирже на настоящих деньгах. Результат, сделки и правила.">
+<meta name="robots" content="noindex,nofollow">
+<link rel="icon" href="/favicon.ico" sizes="any">
+<link rel="icon" href="/favicon.svg" type="image/svg+xml">
+<link rel="apple-touch-icon" href="/apple-touch-icon.png">
+<link rel="manifest" href="/site.webmanifest">
+<meta name="theme-color" content="#ffffff">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geologica:wght@400;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE work: строгая справка фонда, без украшений, минусы видны так же, как плюсы
+   IDEA ежемесячный factsheet фонда, отпечатанный на белой бумаге: тонкие линейки, висящие цифры
+   PICTURE капитал по дням: ступенька внесённого (штриховка), над ней результат — чёрным, под ней — красным
+   COLOUR белая бумага, чёрная краска, сигнальный красный для убытков, один серый; ночью — та же справка на чёрном
+   TYPE Geologica 800 для цифр и заголовков + Inter для текста и таблиц
+   LAYOUT ноутбук: заголовок-вывод и колесо сделок, ряд из четырёх цифр, график во всю ширину; телефон: заголовок, колесо, график, цифры
+   MOTION колесо рулетки в перспективе медленно вращается; на ободе стоят сделки; без анимации при prefers-reduced-motion */
+:root{color-scheme:light dark;--bg:light-dark(#ffffff,#0e0e10);--ink:light-dark(#0b0b0c,#f2f2f0);--mute:light-dark(#66666c,#a0a0a6);--hair:light-dark(#e3e3e3,#2b2b2f);--panel:light-dark(#f4f4f3,#17171a);--red:light-dark(#d4001e,#ff5a6c);--hatch:light-dark(#c9c9cc,#3c3c42)}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html{scroll-padding-top:72px}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+a{color:inherit}
+.band{padding-block:clamp(28px,4vw,64px);padding-left:max(5vw,16px,env(safe-area-inset-left,0px));padding-right:max(5vw,16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:1240px;margin:0 auto}
+h1,h2,.num{font-family:Geologica,Inter,sans-serif;letter-spacing:-.02em}
+h1{font-size:clamp(32px,4.4vw,52px);line-height:1.05;font-weight:800;margin:0;text-wrap:balance;max-width:20ch}
+h2{font-size:clamp(26px,3vw,36px);line-height:1.05;font-weight:800;margin:0 0 6px;text-wrap:balance}
+.lede{color:var(--mute);margin:0 0 28px;max-width:62ch}
+.tn{font-variant-numeric:tabular-nums}
+.nw{white-space:nowrap}
+.neg{color:var(--red)}
+.mute{color:var(--mute)}
+nav{position:sticky;top:0;z-index:5;background:color-mix(in srgb,var(--bg) 92%,transparent);backdrop-filter:blur(8px);border-bottom:1px solid var(--hair)}
+nav{padding-inline:max(5vw,16px)}
+nav .wrap{display:flex;align-items:center;gap:20px;flex-wrap:wrap;padding:12px 0}
+.brand{display:flex;align-items:center;gap:10px;font:800 19px/1 Geologica,sans-serif;text-decoration:none;letter-spacing:-.02em}
+.links{display:flex;gap:18px;flex-wrap:wrap;margin-left:auto;font-size:15px}
+.links a{text-decoration:none;color:var(--mute);padding:10px 0}
+.links a:hover{color:var(--ink)}
+.btn{display:inline-flex;align-items:center;min-height:44px;padding:0 18px;border:1.5px solid var(--ink);border-radius:999px;text-decoration:none;font-weight:600;font-size:15px;background:var(--ink);color:var(--bg)}
+.btn.ghost{background:transparent;color:var(--ink)}
+.btn:focus-visible,.links a:focus-visible{outline:2px solid var(--red);outline-offset:3px}
+.sample{font-size:13px;color:var(--mute);margin:0 0 18px}
+.head{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:16px 32px;align-items:center;border-top:4px solid var(--ink);padding-top:20px}
+.wheel{margin:0;display:flex;flex-direction:column;height:clamp(300px,32vw,400px)}
+.wheel canvas{flex:1;min-height:0;width:100%;display:block;touch-action:pan-y}
+.wheel figcaption{font-size:13px;line-height:1.35;color:var(--mute);text-align:center;text-wrap:balance;margin-top:6px}
+.stamp{font-size:14px;color:var(--mute);margin-top:18px}
+.intro{font-size:19px;line-height:1.5;margin:18px 0 0;max-width:52ch}
+.stamp b{color:var(--ink);font-weight:600}
+.dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--ink);margin-right:6px;animation:pulse 2.4s ease-in-out infinite}
+@keyframes pulse{50%{opacity:.25}}
+@media(prefers-reduced-motion:reduce){.dot{animation:none}}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));margin:26px 0 8px;border-top:1px solid var(--hair)}
+.kpi{padding:14px 16px 4px 0;border-right:1px solid var(--hair);margin-right:16px}
+.kpi:last-child{border-right:0}
+.kpi .l{font-size:14px;color:var(--mute)}
+.kpi .num{font-size:clamp(28px,3.2vw,42px);font-weight:700;line-height:1.1;font-variant-numeric:tabular-nums;white-space:nowrap}
+.kpi .s{font-size:14px;color:var(--mute)}
+.fig{position:relative;min-height:380px;margin-top:8px}
+.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+svg text{font:13px Inter,sans-serif;fill:var(--mute);paint-order:stroke;stroke:var(--bg);stroke-width:4px}
+svg .big{font:700 20px Geologica,sans-serif;fill:var(--ink)}
+svg .ink{fill:var(--ink)}
+.legend{display:flex;gap:22px;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px}
+.legend i{display:inline-block;width:14px;height:10px;margin-right:7px;vertical-align:-1px}
+.alt{background:var(--panel)}
+.strat{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr) minmax(0,1.1fr);gap:20px 36px;padding:26px 0;border-top:1px solid var(--ink)}
+.strat:last-child{border-bottom:1px solid var(--ink)}
+.strat h3{font:800 26px/1.1 Geologica,sans-serif;letter-spacing:-.02em;margin:0 0 4px}
+.tag{display:inline-block;font-size:13px;border:1px solid var(--hair);border-radius:999px;padding:2px 10px;margin:8px 6px 0 0;color:var(--mute)}
+.pair{display:flex;flex-wrap:wrap;gap:10px 26px}
+.pair .num{font-size:clamp(22px,2.3vw,26px);font-weight:700;line-height:1.15;white-space:nowrap}
+.pair .l{font-size:13px;color:var(--mute)}
+.bars{display:flex;gap:2px;height:52px;margin:14px 0 4px;background:linear-gradient(var(--hair),var(--hair)) center/100% 1px no-repeat}
+.bars span{flex:1;max-width:12px;position:relative}
+.bars i{position:absolute;left:0;right:0;background:var(--ink);border-radius:1px}
+.bars i.n{background:var(--red)}
+.meter{height:8px;background:var(--hair);border-radius:4px;overflow:hidden;margin:6px 0 4px}
+.meter b{display:block;height:100%;background:var(--ink)}
+.small{font-size:14px;color:var(--mute);margin:4px 0 0}
+dl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:4px 14px;margin:12px 0 0;font-size:14px}
+dt{color:var(--mute)}
+dd{margin:0}
+.cap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:32px 56px;align-items:start}
+.cap .num.huge{font-size:clamp(56px,8vw,96px);font-weight:800;line-height:1}
+.stackbar{display:flex;height:46px;margin:22px 0 8px;border-radius:3px;overflow:hidden}
+.stackbar div{display:flex;align-items:center;padding:0 12px;font-size:14px;font-weight:600;white-space:nowrap;overflow:hidden}
+.stacklab{display:flex;font-size:14px;color:var(--mute);margin-bottom:14px}
+.stacklab span{padding-right:10px;white-space:nowrap}
+.stacklab span:last-child{text-align:right;padding-right:0}
+.flows{list-style:none;margin:0;padding:0;border-top:1px solid var(--ink)}
+.flows li{display:grid;grid-template-columns:5.5em minmax(0,1fr) auto;gap:14px;padding:12px 0;border-bottom:1px solid var(--hair)}
+.scroll{overflow-x:auto}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th{font-weight:500;color:var(--mute);text-align:left;padding:8px 10px 8px 0;border-bottom:1px solid var(--ink);white-space:nowrap}
+td{padding:10px 10px 10px 0;border-bottom:1px solid var(--hair);vertical-align:top}
+td.r,th.r{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+td .meter{width:110px}
+.grid2{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:26px 56px}
+.rule{border-top:1px solid var(--ink);padding-top:14px}
+.rule h3{font:700 19px/1.2 Geologica,sans-serif;margin:0 0 6px}
+.rule p{margin:0;color:var(--mute)}
+.cta{display:flex;gap:12px;flex-wrap:wrap;margin-top:22px}
+footer{border-top:4px solid var(--ink);font-size:14px;color:var(--mute)}
+footer .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:20px 48px}
+@media(max-width:900px){.strat{grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.strat .about{grid-column:1/-1}.cap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:720px){.links{display:none}nav .wrap{flex-wrap:nowrap;justify-content:space-between}.long{display:none}.flows li{grid-template-columns:minmax(0,1fr) auto;gap:4px 14px}.flows li span:nth-child(2){grid-column:1/-1;grid-row:2}.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.kpi:nth-child(2){border-right:0}.grid2,footer .wrap{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.head{grid-template-columns:minmax(0,1fr)}.wheel{height:300px}.first{display:flex;flex-direction:column}.first .kpis{order:3}.first .fig{order:2;min-height:300px}.first .legend{order:2}.strat{grid-template-columns:minmax(0,1fr)}table{font-size:13px}th,td{padding:6px 4px}}
+@media(max-width:820px){.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--hair)}.stack td{display:flex;justify-content:space-between;gap:12px;border:0;padding:3px 0;text-align:right}.stack td::before{content:attr(data-l);color:var(--mute);text-align:left}.stack td:empty{display:none}}
+.nodata .band:not(:first-of-type),.nodata .kpis,.nodata .fig,.nodata .legend,.nodata .wheel,.nodata .stamp,.nodata .intro{display:none!important}
+.steps{margin:0;padding-left:1.25em}.steps li{margin:0 0 10px;padding-left:4px}
+@media(max-width:960px){.links{display:none}nav .wrap{flex-wrap:nowrap;justify-content:flex-start}nav .join-top{margin-left:auto}}
+@media(max-width:420px){nav .wrap{gap:10px}nav .btn{padding:0 12px}nav a.btn[href="/zal/"]{display:none}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<nav><div class="wrap">
+  <a class="brand" href="#top"><svg width="24" height="24" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10.5" fill="none" stroke="currentColor" stroke-width="2"/><path d="M12 12 L12 1.5 A10.5 10.5 0 0 1 13.78 1.65 Z" fill="var(--red)"/><circle cx="12" cy="12" r="3" fill="currentColor"/></svg>Edge Club</a>
+  <div class="links"><a href="#live">Роботы</a><a href="#pool">Вложиться</a><a href="#capital">Деньги</a><a href="#paper">Проверка</a><a href="#method">Правила</a></div>
+  <a class="btn join-top" href="https://t.me/EdgeClubOneBot?start=site" target="_blank" rel="noopener">Заявка</a>
+  <a class="btn ghost" href="/kabinet/">Вход</a>
+  <a class="btn ghost" href="/zal/">Зал</a>
+</div></nav>
+
+<main id="top">
+<section class="band"><div class="wrap first">
+  <p class="sample" id="sample"></p>
+  <div class="head">
+    <div><h1 id="title">Два торговых робота</h1><p class="intro">Две программы сами торгуют криптовалютой на бирже. Человек в сделки не вмешивается, деньги настоящие. Заработать робот может и когда цена растёт, и когда падает. Ниже видно, чем кончилась каждая сделка и сколько роботы заработали.</p><div class="stamp"><span class="dot"></span><span id="stampL">обновлено</span> <b id="stamp"></b><br>баланс берём прямо со счёта на бирже, сделки из журналов роботов</div></div>
+    <figure class="wheel"><canvas id="wheel" aria-hidden="true"></canvas><figcaption>Каждый столбик на колесе — одна сделка. Вверх в плюс, вниз в минус.</figcaption></figure>
+  </div>
+  <div class="kpis" id="kpis"></div>
+  <div class="fig" id="fig" role="img" aria-label="Сколько стало из каждых 100 долларов, вложенных 1 декабря"><svg id="chart"></svg></div>
+  <div class="legend"><span><i style="background:var(--ink)"></i>выше 100</span><span><i style="background:var(--red)"></i>ниже 100</span><span><i style="border-top:2px dashed var(--mute);height:0"></i>старт, 1 декабря</span><span>столбики внизу: итог дня</span></div>
+</div></section>
+
+<section class="band alt" id="live"><div class="wrap">
+  <h2>Роботы</h2>
+  <p class="lede">У каждого робота свой счёт на бирже, и он сам решает, когда покупать и когда продавать. Вместе с каждой сделкой робот ставит на бирже заявку на закрытие: если цена пойдёт против него, биржа закроет сделку с убытком. Рассчитан он примерно на 3 % счёта, иногда выходит больше.<span class="worst"></span></p>
+  <p class="lede">Результат считаем ещё и в ставках. Ставка — это сколько робот рискует в одной сделке, у нас 3 % счёта. Например, +2 ставки — это прибыль, равная двум таким рискам.</p>
+  <div id="strats"></div>
+</div></section>
+
+<section class="band" id="pool"><div class="wrap">
+  <h2>Вложиться</h2>
+  <p class="lede">В двух роботов выше деньги вносятся через нас, по заявке.<span id="poolLede" hidden> А в «Импульс» на бирже Bullet можно вложиться самому, напрямую.</span></p>
+  <article class="strat" id="join"><div class="about"><h3>Автобот и Импульс · по заявке</h3><p class="mute" style="margin:0">Деньги в этих роботов идут через нас, поэтому сначала знакомимся.</p><span class="tag">заявка в Телеграме</span><span class="tag">ответит управляющий</span></div>
+  <div><ol class="steps"><li>Оставляете заявку: как вас зовут, сколько хотите вложить, как с вами связаться.</li><li>Управляющий пишет вам и рассказывает условия.</li><li>Если договорились, получаете личную кассу. В ней видно ваши деньги и сделки с того дня, как вы вошли.</li></ol></div>
+  <div><dl><dt>Риск</dt><dd>около 3 % счёта в сделке, счёт можно потерять полностью</dd><dt>Управляющему</dt><dd>15 % новой прибыли</dd><dt>Вывод</dt><dd>по цене пая в момент перевода</dd></dl><div class="cta"><a class="btn" href="https://t.me/EdgeClubOneBot?start=site" target="_blank" rel="noopener">Подать заявку</a></div></div></article>
+  <div id="poolCard"></div>
+</div></section>
+
+<section class="band alt" id="capital"><div class="wrap cap">
+  <div>
+    <h2>Как считаем деньги</h2>
+    <p class="lede" style="margin-bottom:14px">Деньги двух роботов лежат в общем котле, он поделён на паи. 1 декабря пай стоил 100. Новый взнос покупает паи по их цене на этот момент, поэтому цена пая меняется только от того, как торгуют роботы.</p>
+    <div class="num huge tn" id="capTotal"></div>
+    <p class="small" id="capSub"></p>
+    <div class="stackbar" id="capBar"></div><div class="stacklab" id="capLab"></div>
+    <p class="small">Как деньги поделены между роботами. Лежат они на бирже, на счетах управляющего: вносит и выводит их он, поэтому вы доверяете ему. Робот только торгует.</p>
+  </div>
+  <div>
+    <ul class="flows" id="flows"></ul>
+    <dl id="units"></dl>
+  </div>
+</div></section>
+
+<section class="band" id="paper"><div class="wrap">
+  <h2>На проверке</h2>
+  <p class="lede">Здесь роботы торгуют понарошку, по настоящим ценам. Для каждого заранее задано, сколько сделок он должен сделать. Красная черта — итог, ниже которого робота снимаем; прочерк значит, что её ещё не назначили. Счёт в ставках.</p>
+  <div class="scroll"><table class="stack" id="ptab"><thead><tr><th>Робот</th><th>Что торгует</th><th>Сделок до решения</th><th class="r">Итог</th><th class="r">С комиссиями</th><th class="r">Худшее падение</th><th class="r">Красная черта</th></tr></thead><tbody></tbody></table></div>
+  <p class="small"><span id="pmade"></span>Строки «Пробой сессии» — это один робот в разных настройках.</p>
+</div></section>
+
+
+<section class="band alt" id="method"><div class="wrap">
+  <h2>Правила</h2>
+  <p class="lede">Их не меняем, как бы ни прошла неделя.</p>
+  <div class="grid2">
+    <div class="rule"><h3>Около 3 % на сделку</h3><p>Перед сделкой робот считает, сколько потеряет, если ошибся, и подбирает размер так, чтобы вышло около 3 % счёта.<span class="worst"></span> У Автобота бывает до трёх сделок сразу, тогда убытки складываются.</p></div>
+    <div class="rule"><h3>Защита ставится сразу</h3><p>Заявка на закрытие уходит на биржу вместе со сделкой и лежит там, даже если робот или сервер отключатся. Если цена проскочит её рывком, убыток будет больше.</p></div>
+    <div class="rule"><h3>Решаем по числу сделок</h3><p>Сколько сделок дать роботу и где его красная черта, решаем заранее. После удачной недели риск не повышаем, после неудачной робота не выключаем.</p></div>
+    <div class="rule"><h3>Сначала проверка</h3><p>Робота прогоняем на ценах нескольких прошлых лет с настоящими комиссиями биржи, потом он торгует понарошку. Когда давать деньги, решаем сами: «Импульс» на них уже торгует, а проверка на трёх монетах ещё идёт.</p></div>
+    <div class="rule"><h3>Комиссия 15 % с новой прибыли</h3><p>Удерживается при выводе денег или 31 декабря. Например, было 1000, стало 1200: прибыль 200, комиссия 30. Если потом был минус, его сначала нужно отыграть. Цифры на сайте показаны до комиссии.</p></div>
+    <div class="rule"><h3>Минусы на виду</h3><p>Убыточные сделки показаны так же, как прибыльные. Задним числом ничего не удаляем.</p></div>
+  </div>
+</div></section>
+</main>
+
+<footer class="band"><div class="wrap">
+  <div><b style="color:var(--ink);font:800 17px Geologica,sans-serif">Edge Club</b> <span>· edgeclub.one</span><br>Торговые роботы на криптобирже. Есть вторая версия сайта, <a href="/zal/">«Зал»</a>, с теми же цифрами в виде казино.</div>
+  <div>Прошлые результаты ничего не гарантируют. Роботы торгуют с плечом, то есть сделками больше, чем денег на счёте, и счёт робота можно потерять полностью. Счета у роботов раздельные, но для вас потеря одного — это примерно половина вложенного.</div>
+</div></footer>
+
+<script>
+/* всё, что пришло из data.json и paper.json, — просто текст: разметка из данных не выполняется */
+const esc=v=>typeof v==='string'?v.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])):Array.isArray(v)?v.map(esc):v&&typeof v==='object'?Object.fromEntries(Object.entries(v).map(([k,x])=>[k,esc(x)])):v;
+function boot(X,PP){
+const META={
+ autobot:{n:'Автобот',a:'Ищет момент, когда цена развернулась и пошла в одну сторону, и держит сделку, пока движение не кончится.',m:'эфир, BNB, XRP',tf:'проверяет рынок раз в 15 минут',since:'1 дек',goal:null,terms:[['Риск','около 3 % счёта в сделке'],['Сделок сразу','до 3'],['Стоп на день','при −15 % должен закрыть всё']],prior:'С 25 июля по 29 ноября торговал на пробном счёте: 218 сделок, +46,9 ставки. По дороге падал на 22 ставки. Почти весь плюс дали три сделки, прибыльной была каждая третья.'},
+ impulse:{n:'Импульс',a:'Заходит в сделку после резкого скачка цены. Выходит, когда цена прошла дальше или откатилась на половину скачка. Дольше 6 часов сделку не держит.',m:'эфир',tf:'проверяет рынок раз в 15 минут',since:'1 дек',goal:60,terms:[['Риск','около 3 % счёта в сделке'],['Сделок сразу','одна, до 6 часов'],['Стоп','выключится после −10 ставок, это около четверти счёта']]},
+};
+const S=['autobot','impulse'].map(k=>({...META[k],...X.strat[k]}));
+const T=X.trades;
+const M='−';
+const f=(x,d=2)=>Math.abs(x).toLocaleString('ru-RU',{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=(x,d=1)=>(x<0?M:(x>0?'+':''))+f(x,d)+' %';
+const rr=x=>x==null?'—':(x<0?M:(x>0?'+':''))+f(x)+'R';
+const st=x=>x==null?'—':Math.abs(x)<.05?'0 ставок':(x<0?M:'+')+f(x,1)+' ставки';
+const sn=x=>x==null?'—':(x<0?M:x>0?'+':'')+f(x,1);
+const cls=x=>x<0?' class="neg"':'';
+const px=x=>x<10?f(x,5):f(x,2);
+const plural=(k,a,b,c)=>k%10===1&&k%100!==11?a:(k%10>=2&&k%10<=4&&(k%100<10||k%100>=20)?b:c);
+const bar=(v,m,tt)=>`<span title="${tt}"><i class="${v<0?'n':''}" style="${v<0?'top':'bottom'}:50%;height:${Math.max(2,Math.abs(v)/m*50)}%"></i></span>`;
+const last=X.idx,wins=T.filter(t=>t[8]>0).length,sumR=S.reduce((a,z)=>a+z.R,0);
+const late=X.t&&Date.now()/1000-X.t>(X.daily?26:2)*3600;   /* сервер молчит дольше обычного */
+const lastDay=X.D[X.D.length-1][0];
+document.getElementById('sample').textContent=late?'Данные задерживаются. Ниже последние, что есть.':X.daily?'Цифры обновляются раз в сутки, после полуночи по Москве.':'Цифры обновляются сами каждые 10 минут.';
+if(late)document.querySelector('.dot').style.display='none';
+if(X.daily)document.getElementById('stampL').textContent='посчитано по';
+document.getElementById('stamp').textContent=X.stamp+(X.daily?' включительно':' МСК');
+{const wt=Math.min(...T.map(t=>t[8]));document.querySelectorAll('.worst').forEach(e=>e.textContent=` Худшая сделка пока ${pct(wt)}.`)}
+document.getElementById('title').textContent=`Два торговых робота: ${pct(last-100)} с 1 декабря`;
+const TC=X.today_closed,w8=X.daily?'за день':'сегодня';
+const K=[['С 1 декабря',pct(last-100),`до комиссии; из 100 $ стало ${f(last,1)} $`],[X.daily?'За '+lastDay:late?'За '+lastDay:'За сегодня',pct(X.today),'вместе с открытыми сделками'+(TC?'<br>'+(TC[0]?`закрытые ${w8}: `+pct(TC[1]):`сделок ${w8} не закрывали`):'')],['Самое большое падение',pct(X.dd),'на столько опускалась цена пая от своего максимума'],['Сделок',String(T.length),`${wins} в плюс, ${T.length-wins} в минус`]];
+document.getElementById('kpis').innerHTML=K.map(k=>`<div class="kpi"><div class="l">${k[0]}</div><div class="num${k[1].startsWith(M)?' neg':''}">${k[1]}</div><div class="s">${k[2]}</div></div>`).join('');
+
+/* ---- график пая: часовые точки, дни по МСК */
+const s=document.getElementById('chart'),HS=X.H,DY=X.D,t0=HS[0][0],t1=HS[HS.length-1][0];
+const draw=()=>{
+ const W=s.clientWidth,Hh=s.clientHeight,sm=W<520;
+ const L=sm?36:48,R=sm?14:120,Tp=36,B=sm?92:100,ph=46;
+ const cw=W-L-R,ch=Hh-Tp-B,vs=HS.map(h=>h[1]);
+ const lo=Math.floor((Math.min(...vs,100)-2)/5)*5,hi=Math.ceil((Math.max(...vs)+3)/5)*5;
+ const x=t=>L+cw*(t-t0)/(t1-t0),y=v=>Tp+ch*(1-(v-lo)/(hi-lo));
+ const vl=HS.map(h=>`${x(h[0]).toFixed(1)},${y(h[1]).toFixed(1)}`).join(' ');
+ const y0=y(100),area=`${x(t0)},${y0} ${vl} ${x(t1)},${y0}`;
+ let g=`<defs><clipPath id="up"><rect x="0" y="0" width="${W}" height="${y0}"/></clipPath><clipPath id="dn"><rect x="0" y="${y0}" width="${W}" height="${Hh}"/></clipPath></defs>`;
+ for(let t=lo;t<=hi;t+=5){if(sm&&t%10)continue;g+=`<line x1="${L}" x2="${W-R+8}" y1="${y(t)}" y2="${y(t)}" stroke="var(--hair)"/><text x="${L-8}" y="${y(t)+4}" text-anchor="end">${t}</text>`}
+ DY.forEach((d,i)=>{if(i&&d[3]>t0)g+=`<line x1="${x(d[3])}" x2="${x(d[3])}" y1="${Tp}" y2="${Tp+ch}" stroke="var(--hair)"/>`});
+ g+=`<polygon points="${area}" fill="var(--ink)" clip-path="url(#up)"/>`;
+ g+=`<polygon points="${area}" fill="var(--red)" clip-path="url(#dn)"/>`;
+ g+=`<line x1="${L}" x2="${W-R+8}" y1="${y0}" y2="${y0}" stroke="var(--mute)" stroke-width="1.5" stroke-dasharray="4 3"/>`;
+ g+=`<polyline points="${vl}" fill="none" stroke="var(--ink)" stroke-width="2" stroke-linejoin="round"/>`;
+ if(!sm)X.flows.slice(1).forEach((fl,j)=>{const fx=x(fl[4]),ly=12+j*16;g+=`<path d="M${fx},${ly+4} V${y(fl[2])-6}" stroke="var(--mute)" stroke-dasharray="2 3"/><circle cx="${fx}" cy="${y(fl[2])}" r="3.5" fill="var(--bg)" stroke="var(--ink)" stroke-width="1.5"/><text x="${fx-6}" y="${ly+4}" text-anchor="end">${fl[0]}: пополнение</text>`});
+ const lx=x(t1);
+ g+=`<circle cx="${lx}" cy="${y(last)}" r="5" class="ink"/>`;
+ const top=y(Math.max(...HS.filter(h=>x(h[0])>lx-70).map(h=>h[1])));   /* подпись над кривой, а не поверх заливки */
+ g+=sm?`<text class="big" x="${lx}" y="${top-12}" text-anchor="end">${f(last,1)}</text>`:`<text class="big" x="${lx+12}" y="${y(last)+7}">${f(last,1)}</text><text x="${lx+12}" y="${y(last)+26}">${pct(last-100)}</text>${Math.abs(y(last)-y0)<44?'':`<text x="${lx+12}" y="${y0+18}">старт 100</text>`}`;
+ const py=Hh-B+30,pm=Math.max(...DY.map(d=>Math.abs(d[2])));
+ g+=`<line x1="${L}" x2="${W-R+8}" y1="${py+ph/2}" y2="${py+ph/2}" stroke="var(--hair)"/>`;
+ const step=Math.max(1,Math.ceil(DY.length*(sm?24:54)/cw));   /* подписи дат не налезают; последний день подписан всегда */
+ DY.forEach((d,i)=>{const st=Math.max(t0,d[3]),en=Math.min(t1,d[3]+86400),cx=x((st+en)/2),lab=sm?d[0].split(' ')[0]:d[0];
+  if((DY.length-1-i)%step===0)g+=`<text x="${cx}" y="${Hh-B+16}" text-anchor="middle">${lab}</text>`;
+  const p=d[2],h=Math.abs(p)/pm*(ph/2),bw=Math.max(3,Math.min(18,(x(en)-x(st))*.45));
+  g+=`<rect x="${cx-bw/2}" y="${p>=0?py+ph/2-h:py+ph/2}" width="${bw}" height="${Math.max(h,1)}" fill="${p<0?'var(--red)':'var(--ink)'}"><title>${d[0]}: ${pct(p)}</title></rect>`});
+ if(!sm)g+=`<text x="${W-R+14}" y="${py+ph/2+4}">за день</text>`;
+ s.innerHTML=g;
+};
+new ResizeObserver(draw).observe(s);
+
+/* ---- колесо сделок: перспектива на canvas, без библиотек */
+{
+ const cv=document.getElementById('wheel'),cx=cv.getContext('2d'),fig=cv.parentElement;
+ const probe=document.createElement('i');probe.style.display='none';document.body.append(probe);
+ let C={};const col=v=>{probe.style.color=`var(${v})`;return getComputedStyle(probe).color};
+ const theme=()=>{C={ink:col('--ink'),red:col('--red'),mute:col('--mute'),hair:col('--hair')}};theme();
+ matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{theme();frame()});
+ const still=matchMedia('(prefers-reduced-motion: reduce)').matches;
+ const TR=T.slice().reverse(),N=TR.length,tm=Math.max(...TR.map(t=>Math.abs(t[8])));
+ const TAU=Math.PI*2,P37=TAU/37;
+ let W=0,H=0,dpr=1,rot=-.6,yaw=0,el=.62,elT=.62,yawT=0,ball=0,run=true,vis=true,tPrev=0;
+ const size=()=>{dpr=Math.min(2,devicePixelRatio||1);W=cv.clientWidth;H=cv.clientHeight;cv.width=W*dpr;cv.height=H*dpr;frame()};
+ const P3=(r,a,y)=>{const A=a+rot+yaw,x=r*Math.cos(A),z=r*Math.sin(A),ce=Math.cos(el),se=Math.sin(el);
+  const Y=y*ce+z*se,Z=-y*se+z*ce,d=3.6,k=Math.min(W*.38,H*.45)*d/(d+Z);return [W/2+x*k,H*.48-Y*k,Z]};
+ const fade=z=>Math.max(.28,Math.min(1,.64-z*.36));
+ const ring=(r,w,c,y=0)=>{const n=120;for(let i=0;i<n;i++){const a=P3(r,i/n*TAU,y),b=P3(r,(i+1)/n*TAU,y);
+  cx.globalAlpha=fade((a[2]+b[2])/2);cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()}};
+ const seg=(a,b,w,c,al)=>{cx.globalAlpha=al;cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();cx.moveTo(a[0],a[1]);cx.lineTo(b[0],b[1]);cx.stroke()};
+ function frame(){
+  if(!W)return;cx.setTransform(dpr,0,0,dpr,0,0);cx.clearRect(0,0,W,H);cx.lineCap='round';
+  /* красная лунка — зеро */
+  const q=[P3(.78,0,0),P3(1,0,0),P3(1,P37,0),P3(.78,P37,0)];
+  cx.globalAlpha=fade(q[0][2]);cx.fillStyle=C.red;cx.beginPath();q.forEach((p,i)=>i?cx.lineTo(p[0],p[1]):cx.moveTo(p[0],p[1]));cx.closePath();cx.fill();
+  ring(1,1.6,C.ink);ring(.78,1,C.ink);ring(.3,1,C.ink);ring(.1,1.4,C.ink);ring(1.16,1,C.hair);
+  for(let k=0;k<37;k++){const a=P3(.78,k*P37,0),b=P3(1,k*P37,0);seg(a,b,1,C.ink,fade((a[2]+b[2])/2)*.8)}
+  for(let k=0;k<8;k++){const a=P3(.1,k*TAU/8+.2,0),b=P3(.78,k*TAU/8+.2,0);seg(a,b,1,C.mute,fade((a[2]+b[2])/2)*.6)}
+  /* сделки на ободе, дальние раньше ближних */
+  const bars=TR.map((t,i)=>{const a=(i+.5)/N*TAU+P37,v=t[8],h=v/tm*.46;return {b:P3(1.16,a,0),e:P3(1.16,a,h),v}}).sort((p,q)=>q.b[2]-p.b[2]);
+  for(const z of bars){const al=fade(z.b[2]);seg(z.b,z.e,Math.max(2.5,W/150),z.v<0?C.red:C.ink,al);cx.globalAlpha=al;cx.fillStyle=z.v<0?C.red:C.ink;cx.beginPath();cx.arc(z.e[0],z.e[1],Math.max(2,W/260),0,TAU);cx.fill()}
+  /* шарик бежит против вращения */
+  const bp=P3(.89,ball,.03);cx.globalAlpha=fade(bp[2]);cx.fillStyle=C.ink;cx.beginPath();cx.arc(bp[0],bp[1],Math.max(3,W/110)*(3.6/(3.6+bp[2])),0,TAU);cx.fill();
+  cx.globalAlpha=1;
+ }
+ const loop=t=>{const dt=Math.min(.05,(t-tPrev)/1000||0);tPrev=t;rot+=dt*.14;ball-=dt*.55;el+=(elT-el)*.06;yaw+=(yawT-yaw)*.06;frame();if(run&&vis&&!document.hidden)requestAnimationFrame(loop);else run=false};
+ const go=()=>{if(still||run||!vis||document.hidden)return;run=true;tPrev=performance.now();requestAnimationFrame(loop)};
+ new ResizeObserver(size).observe(cv);
+ new IntersectionObserver(e=>{vis=e[0].isIntersecting;go()}).observe(cv);
+ document.addEventListener('visibilitychange',go);
+ if(!still){fig.addEventListener('pointermove',e=>{const r=fig.getBoundingClientRect();elT=.62+((e.clientY-r.top)/r.height-.5)*.24;yawT=((e.clientX-r.left)/r.width-.5)*.5});
+  fig.addEventListener('pointerleave',()=>{elT=.62;yawT=0});run=false;go()}else{run=false;size()}
+}
+
+document.getElementById('strats').innerHTML=S.map(z=>{
+ const tr=T.filter(t=>t[1]===z.n).reverse(),mxT=Math.max(...tr.map(t=>Math.abs(t[8])));
+ const bars=tr.map(t=>bar(t[8],mxT,`${t[0]}: ${pct(t[8])}`)).join('');
+ const prog=z.goal?`<div class="meter" aria-label="${z.k} из ${z.goal} сделок"><b style="width:${z.k/z.goal*100}%"></b></div><p class="small">Через ${z.goal} сделок решим, оставлять ли его. Сделано ${z.k}.</p>`:`<p class="small">${z.prior}</p>`;
+ return `<article class="strat"><div class="about"><h3>${z.n}</h3><p class="mute" style="margin:0">${z.a}</p><span class="tag">${z.m}</span><span class="tag">${z.tf}</span><span class="tag">с ${z.since}</span></div>
+ <div><div class="pair"><div><div class="l">Результат</div><div class="num tn${z.ret<0?' neg':''}">${pct(z.ret)}</div><div class="l">с ${z.since}</div></div><div><div class="l">В ставках</div><div class="num tn${z.R<0?' neg':''}">${sn(z.R)}</div><div class="l">ставка — 3 % счёта</div></div><div><div class="l">Доля</div><div class="num tn">${z.n===S[0].n?Math.round(S[0].share):100-Math.round(S[0].share)} %</div><div class="l">общих денег</div></div></div>
+ <div class="bars">${bars}</div><p class="small">${z.k} ${plural(z.k,'сделка','сделки','сделок')}, в плюс ${z.w}. Самое большое падение ${st(z.dd)}</p></div>
+ <div>${prog}<dl>${z.terms.map(t=>`<dt>${t[0]}</dt><dd>${t[1]}</dd>`).join('')}</dl></div></article>`}).join('');
+const PO=X.pool;
+if(PO&&/^https:\/\/app\.bullet\.xyz\//.test(PO.url)){document.getElementById('poolLede').hidden=false;const tr=PO.trades.slice().reverse(),mx=Math.max(...tr.map(t=>Math.abs(t[8])),1);
+ document.getElementById('poolCard').innerHTML=`<article class="strat"><div class="about"><h3>Импульс · для всех</h3><p class="mute" style="margin:0">Та же программа, что «Импульс» выше, только на другой бирже. Вкладываете сами, прямо на бирже, через нас деньги не идут. В общий результат выше этот счёт не входит.</p><span class="tag">эфир</span><span class="tag">проверяет рынок раз в 15 минут</span><span class="tag">биржа Bullet</span><span class="tag">с 9 дек</span></div>
+ <div><div class="pair"><div><div class="l">Результат</div><div class="num tn${PO.ret<0?' neg':''}">${pct(PO.ret)}</div><div class="l">с 9 дек</div></div><div><div class="l">В ставках</div><div class="num tn${PO.R<0?' neg':''}">${sn(PO.R)}</div><div class="l">ставка — 3 % счёта</div></div><div><div class="l">Сделок</div><div class="num tn">${PO.k}</div><div class="l">в плюс ${PO.w}</div></div></div>
+ <div class="bars">${tr.map(t=>bar(t[8],mx,`${t[0]}: ${pct(t[8])}`)).join('')}</div><p class="small">${PO.k} ${plural(PO.k,'сделка','сделки','сделок')}, в плюс ${PO.w}. Самое большое падение ${st(PO.dd)}</p></div>
+ <div><div class="meter" aria-label="${PO.k} из 60 сделок"><b style="width:${Math.min(100,PO.k/60*100)}%"></b></div><p class="small">Через 60 сделок решим, оставлять ли его. Сделано ${PO.k}.</p><dl><dt>Риск</dt><dd>около 3 % счёта в сделке</dd><dt>Управляющему</dt><dd>15 % прибыли</dd><dt>Вывод</dt><dd>без комиссии, через очередь биржи</dd></dl><div class="cta"><a class="btn" href="${PO.url}" target="_blank" rel="noopener">Открыть на бирже Bullet ↗</a></div></div></article>`;
+}else document.getElementById('poolCard').hidden=true;
+document.getElementById('capTotal').textContent=f(last,1);
+document.getElementById('capSub').textContent=`цена пая сейчас, до комиссии · 1 декабря была 100 · ${pct(last-100)}`;
+const s0=Math.round(S[0].share),parts=[[S[0].n,s0,'var(--ink)','var(--bg)'],[S[1].n,100-s0,'var(--mute)','var(--bg)']];
+document.getElementById('capBar').innerHTML=parts.map(p=>`<div style="width:${p[1]}%;background:${p[2]};color:${p[3]}">${f(p[1],0)} %</div>`).join('');
+document.getElementById('capLab').innerHTML=parts.map(p=>`<span style="width:${p[1]}%">${p[0]}</span>`).join('');
+document.getElementById('flows').innerHTML=X.flows.map(x=>`<li><span class="mute nw">${x[0]}</span><span>${x[1]}</span><span class="nw tn mute">по ${f(x[2],1)}</span></li>`).join('');
+document.getElementById('units').innerHTML=[['<b>Комиссия</b>','<b>15 % с новой прибыли</b>, при выводе денег или 31 декабря. Пока не отыгран прошлый минус, комиссии нет.'],['Взнос','паи по цене в момент, когда деньги пришли; у остальных ничего не меняется'],['Вывод','по цене пая в момент перевода']].map(t=>`<dt>${t[0]}</dt><dd>${t[1]}</dd>`).join('');
+const neg=v=>typeof v==='string'&&v.startsWith(M);
+const PSUB=[[/^Импульс$/,'эфир, биткоин, солана'],[/ранний вход/,'то же, но входит на 15 секунд раньше'],[/^X7 на MOEX/,'тот же «пробой сессии», 12 рынков, только на рост'],[/^Пробой сессии/,'входит, когда цена выходит за границы прошлых часов'],[/^Рубеж месяца/,'фонды акций США, сделки на стыке месяцев'],[/^WIDESTOP/,'всегда в сделке: то на рост, то на падение']];
+const sub=n=>(PSUB.find(p=>p[0].test(n||''))||[0,''])[1];   /* описания — только отсюда: рабочие заметки с сервера на страницу не попадают */
+const nr=v=>typeof v==='string'?v.replace(/R\b/g,''):v;
+const nm=x=>(x||'').replace('WIDESTOP','Широкий стоп').replace('X7 на MOEX','Московская биржа').replace('только лонг','только на рост');
+if(PP&&PP.rows){
+ document.querySelector('#ptab tbody').innerHTML=PP.rows.map(p=>`<tr><td><b>${nm(p.name)}</b>${p.state==='bad'?' <span class="neg nw">· ниже красной черты</span>':''}</td><td>${sub(p.name)}</td><td>${p.of?`<div class="meter"><b style="width:${Math.min(100,p.n/p.of*100)}%"></b></div><span class="tn nw">${p.n} из ${p.of}</span>`:`<span class="tn nw">${p.n} ${plural(p.n,'сделка','сделки','сделок')}</span>`}</td><td class="r${neg(p.main)?' neg':''}">${nr(p.main)||'—'}</td><td class="r${neg(p.alt)?' neg':''}">${nr(p.alt)||'—'}</td><td class="r${neg(p.dd)?' neg':''}">${nr(p.dd)||'—'}</td><td class="r">${nr((p.kill||'—').replace(/^(сумма|с трением|тейкер Bitget|книга Bitget) /,''))}</td></tr>`).join('');
+ document.getElementById('pmade').textContent=`Обновлено ${PP.made}. `;
+}else document.getElementById('paper').hidden=true;
+}
+const get=f=>fetch(f+'?'+Date.now(),{cache:'no-store'}).then(r=>{if(!r.ok)throw r.status;return r.json()}).then(esc);
+const PAGE_V=2;   /* версия схемы data.json, под которую написана страница */
+const fresh=X=>{if((X.v||1)>PAGE_V&&!/[?&]r=/.test(location.search)){location.replace(location.pathname+'?r='+Date.now()+location.hash);return false}return true};
+/* новые данные — перезагрузка на том же месте; не загрузились — пробуем ещё раз каждые 30 секунд */
+let seen=null;const POS='ec_y:'+location.pathname;
+const load=()=>Promise.all([get('data.json'),get('paper.json').catch(()=>null)]).then(([X,PP])=>{
+ if(!fresh(X))return;const key=X.stamp+'|'+(PP?PP.made:'');
+ if(seen===null){seen=key;document.body.classList.remove('nodata');boot(X,PP);let y=null;try{y=sessionStorage.getItem(POS);sessionStorage.removeItem(POS)}catch(e){}
+  if(y!==null){history.scrollRestoration='manual';requestAnimationFrame(()=>requestAnimationFrame(()=>{scrollTo(0,+y);history.scrollRestoration='auto'}))}}
+ else if(key!==seen){try{sessionStorage.setItem(POS,scrollY)}catch(e){}location.reload()}
+}).catch(()=>{if(seen===null){document.body.classList.add('nodata');document.getElementById('title').textContent='Данные временно недоступны';document.getElementById('sample').textContent='Пробуем загрузить ещё раз, страницу обновлять не нужно.';setTimeout(load,30000)}});
+load();setInterval(()=>{if(seen!==null)load()},5*60*1000);
+</script>
+</body>
+</html>
